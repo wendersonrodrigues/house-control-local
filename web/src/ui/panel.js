@@ -15,6 +15,9 @@ import { createWeather } from './weather.js';
 import { createAlexaLive } from './alexa.js';
 import { createCamConsole } from '../camera/console.js';
 import { whileVisible } from '../ha/live.js';
+import { STATE_PT, optionPt } from '../vacuum/live.js';
+import { MODE_SECTIONS, STATION_ACTIONS, STATION_STOPS, optionIcon, changes, modesSummary, areaSummary, startPlan, stationSummary, batteryIcon } from '../vacuum/summary.js';
+import { roomAt } from '../vacuum/view.js';
 
 const MODE_LABEL = { cool: 'Gelar', heat: 'Aquecer', dry: 'Desumidificar', fan: 'Ventilar', auto: 'Automático' };
 const FAN_LABEL = { auto: 'Automático', silent: 'Silencioso', low: 'Baixo', medium: 'Médio', high: 'Alto', turbo: 'Máximo' };
@@ -39,8 +42,13 @@ function acTemperatureColor(target, cfg) {
   return tmp.set('#1c4fc0').lerp(new THREE.Color('#8a3d12'), t).clone();
 }
 
-export function createPanel(root, config, store, { onFocus, onMenu, cameraAccess = null }) {
+export function createPanel(root, config, store, { onFocus, onMenu, cameraAccess = null, vacuum = null }) {
   const { state } = store;
+  // The robot vacuum (vacuum/live.js): its tile and sheet exist only where it can be read, in
+  // the apps, the HA edition or the demo.
+  const vacuumCfg = new Map((vacuum?.available ? config.vacuums : []).map((v) => [v.id, v]));
+  // ?embed=vacuum (the Home Assistant card): the model and the vacuum's sheet, which stays open
+  const embed = document.documentElement.classList.contains('embed-vacuum');
   const ui = { room: 'all', sheet: null, pinned: null, editing: false, editSel: null };
   // Informação: each device's last change (lastseen.js).
   const seen = createLastSeen(store, config);
@@ -132,6 +140,15 @@ export function createPanel(root, config, store, { onFocus, onMenu, cameraAccess
     camBox.open([cam]);
     update();
   }
+  let clean = null; // Modo limpeza: { id, room } while on: the vacuum and the plan room being framed
+  // Modo limpeza (below, with the vacuum): its button in the header and the strip over the model
+  const cleanBtn = h('button.round.clean-btn', { hidden: true, title: 'Modo limpeza', 'aria-label': 'Modo limpeza', onclick: () => setCleanMode(!clean) }, icon('fit', 17, 2));
+  const stripState = h('div.cs-state');
+  const stripMeta = h('div.cs-meta');
+  const strip = h('div.clean-strip', { hidden: true },
+    h('span.cs-glyph', icon('vacuum', 20, 1.8)),
+    h('div.cs-text', stripState, stripMeta),
+    h('button.cs-close', { 'aria-label': 'Sair do modo limpeza', title: 'Sair do modo limpeza', onclick: () => setCleanMode(false) }, icon('close', 16, 2.2)));
   const gear = h('button.round', { title: 'Ajustes e plantas', 'aria-label': 'Ajustes e plantas', onclick: () => onMenu(gear) }, icon('settings', 17));
   // The Mac: let the panel go from the menu bar (a floating window that stays open), or put it
   // back. Kept for the shell's sake; the header's button now expands the panel instead (below).
@@ -186,8 +203,8 @@ export function createPanel(root, config, store, { onFocus, onMenu, cameraAccess
     h('header.top',
       h('div.home', homeBadge,
         h('div', homeName, homeSub)),
-      aiBadge, mapBtn, expandBtn, gear, power),
-    tooltip, panel, sheet, toastEl);
+      aiBadge, cleanBtn, mapBtn, expandBtn, gear, power),
+    strip, tooltip, panel, sheet, toastEl);
   const card = h('div.card.booting', h('div.notch'), clip);
   root.replaceChildren(card);
   showDetached(detached);
@@ -246,6 +263,18 @@ export function createPanel(root, config, store, { onFocus, onMenu, cameraAccess
   }
   // How this Mac arranges the panel (Organizar): order and hidden items, never the plan.
   let arr = loadArrangement(config.name);
+  // The vacuum's card is big by default now (it was a strip): a 'wide' saved for it before that
+  // was only the old default, never a choice, so it is dropped once. A 'wide' picked after stays.
+  if (vacuumCfg.size) {
+    try {
+      const flag = `homeos:vacuum-big:${config.name}`;
+      if (!localStorage.getItem(flag)) {
+        for (const sizes of [arr.sizes, arr.homeSizes, arr.sideSizes]) for (const c of vacuumCfg.values()) if (sizes[c.id] === 'wide') delete sizes[c.id];
+        saveArrangement(config.name, arr);
+        localStorage.setItem(flag, '1');
+      }
+    } catch { /* private mode: the default (big) applies anyway */ }
+  }
 
   // Shortcuts (Home Assistant scripts) sit with the scenes: one press runs them.
   const shortcutButtons = new Map();
@@ -273,7 +302,7 @@ export function createPanel(root, config, store, { onFocus, onMenu, cameraAccess
 
   const roomButtons = new Map();
   // Rooms without a device stay in the model but not in the chips (a bathroom, a passage).
-  const devicesIn = (id) => [...config.lights, ...config.acs, ...config.tvs, ...config.gates].some((d) => d.room === id);
+  const devicesIn = (id) => [...config.lights, ...config.acs, ...config.tvs, ...config.gates, ...vacuumCfg.values()].some((d) => d.room === id);
   // Every room with something in it (its own devices' group in Organizar o painel)…
   const roomsWithDevices = config.rooms.filter((r) => devicesIn(r.id));
   // …and the chips: one per tab, under the merged name.
@@ -764,7 +793,7 @@ export function createPanel(root, config, store, { onFocus, onMenu, cameraAccess
     };
     const group = (title, key, items, label = (x) => x.name, sub = () => null) => (items.length
       ? [h('div.org-title', title), ...ordered(items, arr, key).map((x) => rowFor(key, items, x, label(x), sub(x)))] : []);
-    const KIND_NAME = { ac: 'Ar-condicionado', tv: 'TV', light: 'Luz', camera: 'Câmera' };
+    const KIND_NAME = { ac: 'Ar-condicionado', tv: 'TV', light: 'Luz', vacuum: 'Aspirador', camera: 'Câmera' };
     // How the room chips read: names, icons, or both.
     const chipStyle = h('div.org-seg', [['name', 'Nome'], ['icon', 'Ícone'], ['both', 'Ícone e nome']].map(([v, label]) =>
       h(`button${arr.chips === v ? '.on' : ''}`, { onclick: () => { arr.chips = v; haptic('light'); changed(); } }, label)));
@@ -821,7 +850,7 @@ export function createPanel(root, config, store, { onFocus, onMenu, cameraAccess
     gate: { open: 'Aberto', closed: 'Fechado', opening: 'Abrindo', closing: 'Fechando' }, toggle: { on: 'Ligada', off: 'Desligada' },
   };
   const ACTIVE = { on: true, open: true };
-  const KIND_TITLE = { light: 'Luz', ac: 'Ar-condicionado', tv: 'TV', gate: 'Portão' };
+  const KIND_TITLE = { light: 'Luz', ac: 'Ar-condicionado', tv: 'TV', gate: 'Portão', vacuum: 'Aspirador' };
   function infoSheet(tabId) {
     const list = h('div.info-list');
     function row(t) {
@@ -1002,6 +1031,491 @@ export function createPanel(root, config, store, { onFocus, onMenu, cameraAccess
       saidEl.hidden = !said.textContent;
     }
     return { el, cfg, kind: 'tv', update };
+  }
+
+  /* ---------- the robot vacuum ---------- */
+
+  const vacuumStatus = (m) => [STATE_PT[m.state] || m.state, m.battery != null ? `${m.battery}%` : null].filter(Boolean).join(' · ');
+  /** The plan's room the robot is in now (its place on the plan), else null. */
+  const vacuumRoom = (m) => (m.pos ? roomAt(config.rooms, m.pos.x, m.pos.z) : null);
+
+  // Every command asks first, except going back to the dock; the tile and the sheet share this.
+  function vacuumSend(cfg, name, ask) {
+    if (ui.editing) { nudge(); return; }
+    const go = () => {
+      haptic('medium');
+      vacuum.command(cfg.id, name).catch((e) => showToast(`${cfg.name}: ${e?.message || 'não foi possível enviar o comando'}`));
+    };
+    if (ask) askConfirm(ask, go); else go();
+  }
+  // What "Iniciar" cleans, per vacuum: 'all' (the whole house) or 'rooms' (the ones picked, shared
+  // with the 3D model through vacuum.selection). Chosen in the sheet's "Área".
+  const vacArea = new Map();
+  /** Start / pause / resume, according to what it is doing now. `onPick`: opens the area
+   *  choice when "rooms" is chosen with none picked. */
+  function vacuumRun(cfg, onPick = null) {
+    const v = vacuum.get(cfg.id);
+    if (v.state === 'cleaning' || v.state === 'returning') { vacuumSend(cfg, 'pause', { title: 'Pausar a limpeza?', ok: 'Pausar' }); return; }
+    if (v.state === 'paused') { vacuumSend(cfg, 'start', { title: 'Continuar a limpeza?', ok: 'Continuar' }); return; }
+    const plan = startPlan(vacArea.get(cfg.id) || 'all', v.rooms, vacuum.selection.get(cfg.id));
+    if (plan.kind === 'all') vacuumSend(cfg, 'start', { title: 'Iniciar a limpeza?', text: 'O aspirador limpa a casa toda.', ok: 'Iniciar' });
+    else if (plan.kind === 'pick') { showToast('Escolha os cômodos em Área.', null, 'info'); onPick?.(); }
+    else {
+      if (ui.editing) { nudge(); return; }
+      const names = v.rooms.filter((r) => plan.ids.includes(r.id)).map((r) => r.name);
+      askConfirm({ title: `Limpar ${names.length} ${names.length > 1 ? 'cômodos' : 'cômodo'}?`, text: names.join(', '), ok: 'Limpar' }, () => {
+        haptic('medium');
+        vacuum.cleanRooms(cfg.id, plan.ids).then(() => vacuum.selection.clear(cfg.id))
+          .catch((e) => showToast(`${cfg.name}: ${e?.message || 'não foi possível enviar o comando'}`));
+      });
+    }
+  }
+
+  // A sub sheet over the vacuum's sheet (Modos, Área, Estação): same glass, a title, a way out,
+  // scrolls by itself when it is taller than the card. It sits exactly over the sheet (measured).
+  let vacSubView = null;
+  function placeVacSub() {
+    const v = vacSubView;
+    if (!v) return;
+    const c = clip.getBoundingClientRect();
+    const s = sheet.getBoundingClientRect();
+    const gap = 10;
+    v.el.style.left = `${s.left - c.left + gap}px`;
+    v.el.style.width = `${Math.max(200, s.width - gap * 2)}px`;
+    if (embed) {
+      // the embed's iframe is as tall as the card: the sub sheet sits at the top and the card grows to hold it
+      v.el.style.top = `${gap}px`;
+      v.el.style.bottom = 'auto';
+      v.el.style.maxHeight = 'none';
+      clip.style.minHeight = `${Math.ceil(v.el.offsetHeight + gap * 2)}px`;
+    } else {
+      const bottom = Math.max(0, c.bottom - s.bottom) + gap;
+      v.el.style.bottom = `${bottom}px`;
+      v.el.style.maxHeight = `${Math.max(180, c.height - bottom - 64)}px`;
+    }
+  }
+  function openVacSub(title, body, { foot = [], onClose = null } = {}) {
+    closeVacSub();
+    const close = () => closeVacSub();
+    const el = h('div.vac-sub', { role: 'dialog', 'aria-label': title },
+      h('div.vac-sub-head', h('div.vac-sub-title', title), h('button.vac-sub-x', { 'aria-label': 'Fechar', onclick: close }, icon('close', 17, 2.2))),
+      body, foot.length ? h('div.vac-sub-foot', ...foot) : null);
+    const ro = new ResizeObserver(() => placeVacSub());
+    vacSubView = { el, onClose, ro };
+    clip.append(el);
+    placeVacSub();
+    ro.observe(sheet); ro.observe(el); ro.observe(clip);
+    requestAnimationFrame(() => el.classList.add('show'));
+    return vacSubView;
+  }
+  function closeVacSub() {
+    const v = vacSubView;
+    if (!v) return false;
+    vacSubView = null;
+    v.ro.disconnect();
+    v.onClose?.();
+    v.el.classList.remove('show');
+    setTimeout(() => v.el.remove(), 200);
+    if (embed) clip.style.minHeight = '';
+    return true;
+  }
+
+  // ?embed=vacuum: the model only shows while the robot works (or when opened by hand with "Ver mapa").
+  // `manual`: null follows the robot; true or false is the user's own choice for this visit,
+  // forgotten when a new cleaning starts.
+  const embedMap = {
+    manual: null, working: false,
+    get shown() { return this.manual ?? this.working; },
+    apply() { document.documentElement.classList.toggle('embed-map', this.shown); },
+    sync(working) { this.working = working; this.apply(); },
+    auto() { this.manual = null; },
+    show() { this.manual = true; this.apply(); },
+    toggle() { this.manual = !this.shown; this.apply(); },
+  };
+  // the model may stay hidden here, so the vacuum is read while the sheet itself is on screen
+  if (embed) vacuum?.attach(sheet);
+  if (embed) {
+    // tells the Home Assistant card how tall the page is (the card sets its iframe to that)
+    let sent = 0;
+    const post = () => {
+      const height = Math.ceil(card.getBoundingClientRect().height);
+      if (!height || height === sent) return;
+      sent = height;
+      try { parent.postMessage({ type: 'homeos-embed-height', height }, '*'); } catch { /* not framed */ }
+    };
+    new ResizeObserver(post).observe(card);
+    addEventListener('load', post);
+    setTimeout(() => { sent = 0; post(); }, 800); // in case the card's listener came after the first message
+  }
+
+  // The tile follows the air conditioner's card: its photo (the blue light on while it works),
+  // the name, what it is doing, and two quick buttons. A strip (wide) has no photo.
+  function vacuumTile(cfg) {
+    const subMain = h('span');
+    const subBat = h('span.vac-sub-bat');
+    const sub = h('div.tile-sub', subMain, subBat);
+    const noteNum = h('span');
+    const note = h('div.card-note', h('span.note-long', 'Bateria '), noteNum);
+    const runIcon = h('span.vac-btn-icon');
+    const run = h('button.mini-power.vac-run', { onclick: (e) => { e.stopPropagation(); vacuumRun(cfg); } }, runIcon);
+    const dock = h('button.mini-power.vac-dock', { 'aria-label': 'Voltar à base', title: 'Voltar à base',
+      onclick: (e) => { e.stopPropagation(); vacuumSend(cfg, 'return'); } }, icon('home', 16, 2.2));
+    const el = h('div.tile.vacuum.card', { role: 'button', tabindex: 0, 'aria-label': cfg.name, onclick: () => openSheet({ kind: 'vacuum', id: cfg.id }) },
+      scene('vacuum', './img/vacuum-off.jpg', './img/vacuum-on.jpg'),
+      h('div.card-head',
+        h('span.tile-glyph', icon('vacuum', 20, 1.8)),
+        h('div.tile-text', h('div.tile-name', cfg.name), sub)),
+      h('div.card-foot', note, h('div.vac-quick', run, dock)));
+    el.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') openSheet({ kind: 'vacuum', id: cfg.id }); });
+    vacuum.attach(el); // its state is read while the tile is on screen too
+    let shownIcon = '';
+    return {
+      el, cfg, kind: 'vacuum',
+      update() {
+        const m = vacuum.get(cfg.id);
+        el.classList.toggle('on', m.working);
+        el.classList.toggle('offline', !m.online);
+        el.style.setProperty('--c', '#2f8cff');
+        const here = m.working ? vacuumRoom(m) : null;
+        subMain.textContent = [STATE_PT[m.state] || m.state, here?.name].filter(Boolean).join(' · ');
+        subBat.textContent = m.battery != null ? ` · ${m.battery}%` : '';
+        noteNum.textContent = m.battery != null ? `${m.battery}%` : '';
+        note.hidden = m.battery == null;
+        const pausing = m.state === 'cleaning' || m.state === 'returning';
+        const want = pausing ? 'pause' : 'play';
+        if (want !== shownIcon) { shownIcon = want; runIcon.replaceChildren(icon(want, 16, 2.2)); }
+        const runLabel = pausing ? 'Pausar' : m.state === 'paused' ? 'Continuar' : 'Iniciar a limpeza';
+        run.title = runLabel;
+        run.setAttribute('aria-label', runLabel);
+        run.disabled = !m.online;
+        run.classList.toggle('active', pausing);
+        dock.disabled = !m.online || m.state === 'docked' || m.state === 'returning';
+        el.setAttribute('aria-label', `${cfg.name}, ${subMain.textContent}${m.battery != null ? `, bateria ${m.battery}%` : ''}`);
+      },
+    };
+  }
+
+  /** The vacuum up close, in the app's own order: a one-line status (the dock's picture, the
+   *  state, the battery), the actions in a row, and three buttons (Modos, Área, Estação), each
+   *  opening a sub sheet over this one. Nothing here sends a command without asking first. */
+  function vacuumSheet(id) {
+    const cfg = vacuumCfg.get(id);
+    const m = () => vacuum.get(id);
+    const send = (name, ask) => vacuumSend(cfg, name, ask);
+    const fail = (e) => showToast(`${cfg.name}: ${e?.message || 'não foi possível enviar o comando'}`);
+    const label = (o) => optionPt(o);
+
+    // a) the head: the name and the state; in the embed, the button that shows or hides the map
+    const sub = h('div.sheet-sub');
+    const mapLabel = h('span', 'Ver mapa');
+    const mapToggle = embed
+      ? h('button.vac-mapbtn', { 'aria-pressed': 'false', onclick: () => { haptic('light'); embedMap.toggle(); } }, icon('map', 15, 2), mapLabel)
+      : null;
+    // b) the status line
+    const stateEl = h('div.vac-state');
+    const pic = h('div.vac-pic', h('img', { src: './img/vacuum-dock.png', alt: '', draggable: 'false' }));
+    const batIcon = h('span.vac-bat-ic');
+    const batText = h('span');
+    const batPill = h('span.vac-bat', batIcon, batText);
+    const status = h('div.vac-status', pic, h('div.vac-info', stateEl), batPill);
+    // the actions
+    const modeBtn = h('button.vac-pill', { onclick: () => { haptic('light'); setCleanMode(!clean); } }, icon('fit', 16, 2), h('span', 'Modo limpeza'));
+    modeBtn.classList.add('vac-mode2');
+    const runIcon = h('span.vac-pill-ic');
+    const runLabel = h('span');
+    const run = h('button.vac-pill.primary', { onclick: () => { vacuumRun(cfg, () => openAreaSub()); } }, runIcon, runLabel);
+    const dock = h('button.vac-pill.vac-mini', { 'aria-label': 'Voltar à base', title: 'Voltar à base', onclick: () => send('return') }, icon('home', 16, 2), h('span', 'Base'));
+    const locate = h('button.vac-pill.vac-mini', { 'aria-label': 'Localizar', title: 'Localizar', onclick: () => send('locate', { title: 'Localizar o aspirador?', text: 'Ele toca um aviso sonoro para ser achado.', ok: 'Localizar' }) },
+      icon('place', 16, 2), h('span', 'Localizar'));
+    const actions = h('div.vac-actions', run, dock, locate);
+
+    // c) the three buttons
+    const infoCard = (cls, ic, name, valueEl, onclick) => h(`button.vac-card${cls}`, { onclick: () => { haptic('light'); onclick(); } },
+      h('span.vac-card-ic', icon(ic, 20, 1.7)),
+      h('span.vac-card-text', h('span.vac-card-name', name), valueEl),
+      h('span.vac-card-go', icon('next', 16, 2)));
+    const modesValue = h('span.vac-card-value');
+    const areaValue = h('span.vac-card-value');
+    const stationValue = h('span.vac-card-value');
+    const modesCard = infoCard('.modes', 'sliders', 'Modos', modesValue, () => openModesSub());
+    const areaCard = infoCard('.area', 'map', 'Área', areaValue, () => openAreaSub());
+    const stationCard = infoCard('.station', 'warehouse', 'Estação', stationValue, () => openStationSub());
+    const cards = h('div.vac-cards', modesCard, areaCard, stationCard);
+
+    /* ---------- Modos ---------- */
+    function openModesSub() {
+      const pending = {};
+      const paint = () => { for (const b of body.querySelectorAll('.vac-opt')) {
+        const on = (pending[b.dataset.key] ?? m().selects[b.dataset.key]?.value) === b.dataset.opt;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', String(on));
+      } };
+      const sections = MODE_SECTIONS.filter(([key]) => m().selects[key]?.options.length).map(([key, title, ic]) => h('div.vac-sec',
+        h('div.vac-sec-title', title),
+        h('div.vac-opts', ...m().selects[key].options.map((o) => h('button.vac-opt', { 'data-key': key, 'data-opt': o, 'aria-pressed': 'false',
+          onclick: () => { haptic('light'); pending[key] = o; paint(); } },
+        h('span.vac-opt-dot', icon(optionIcon(o, ic), 22, 1.7)), h('span.vac-opt-label', label(o)))))));
+      const confirm = () => {
+        if (ui.editing) { nudge(); return; }
+        const todo = changes(m().selects, pending);
+        closeVacSub();
+        if (!todo.length) return;
+        haptic('medium');
+        Promise.all(todo.map(([key, opt]) => vacuum.select(id, key, opt))).catch(fail);
+      };
+      const body = h('div.vac-sub-body', sections.length ? sections : h('p.vac-empty', 'Este aspirador não tem ajustes de limpeza configurados.'));
+      openVacSub('Selecionar limpezas', body, {
+        foot: [h('button.vac-btn', { onclick: () => closeVacSub() }, 'Cancelar'), h('button.vac-btn.primary', { onclick: confirm }, 'Confirmar')],
+      });
+      paint();
+    }
+
+    /* ---------- Área ---------- */
+    let picking = false;
+    let subArea = null;
+    const roomChips = h('div.vac-rooms');
+    const pickHint = h('div.vac-pick-hint', { hidden: true }, 'Toque nos cômodos do mapa para marcar');
+    const mapBtnLabel = h('span', 'Marcar no mapa');
+    const mapBtn = h('button.vac-btn', { 'aria-pressed': 'false', onclick: () => { haptic('light'); setPicking(!picking); } }, icon('map', 15, 2), mapBtnLabel);
+    const setPicking = (on) => {
+      picking = on;
+      mapBtn.classList.toggle('on', on);
+      mapBtn.setAttribute('aria-pressed', String(on));
+      mapBtnLabel.textContent = on ? 'Concluir' : 'Marcar no mapa';
+      pickHint.hidden = !on;
+      if (on) embedMap?.show();
+      // the rest of the sheet steps aside, so the model has the screen to tap on
+      sheet.classList.toggle('picking', on);
+      subArea?.classList.toggle('picking', on);
+      world?.setRoomPick(on ? id : null);
+    };
+    let chipsKey = '';
+    const syncChips = () => {
+      const v = m();
+      const picked = vacuum.selection.get(id);
+      const key = v.rooms.map((r) => `${r.id}:${r.name}`).join('|');
+      if (key !== chipsKey) {
+        chipsKey = key;
+        roomChips.replaceChildren(...v.rooms.map((r) => h('button.vac-room', { 'data-room': r.id, onclick: () => {
+          haptic('light');
+          vacArea.set(id, 'rooms');
+          vacuum.selection.toggle(id, r.id);
+          syncArea();
+        } }, icon('check', 15, 2.6), r.name)));
+      }
+      for (const el of roomChips.children) {
+        const on = picked.includes(Number(el.dataset.room)) || picked.includes(el.dataset.room);
+        el.classList.toggle('on', on);
+        el.setAttribute('aria-pressed', String(on));
+      }
+      // the model can only take taps once it knows where the rooms are (a calibrated map)
+      mapBtn.hidden = !v.rects.length;
+      if (picking && !v.rects.length) setPicking(false);
+    };
+    function openAreaSub() {
+      const choice = (key, ic, title, text, onclick, disabled = false) => h(`button.vac-choice${disabled ? '.soon' : ''}`, { 'data-area': key, disabled, onclick: () => { haptic('light'); onclick(); } },
+        h('span.vac-choice-ic', icon(ic, 20, 1.7)),
+        h('span.vac-choice-text', h('span.vac-choice-name', title), h('span.vac-choice-sub', text)),
+        h('span.vac-choice-ok', icon('check', 18, 2.4)));
+      const all = choice('all', 'home', 'Casa inteira', 'Limpar todos os cômodos', () => { setPicking(false); vacArea.set(id, 'all'); vacuum.selection.clear(id); syncArea(); });
+      const some = choice('rooms', 'list', 'Cômodo', 'Selecionar cômodos existentes', () => { vacArea.set(id, 'rooms'); syncArea(); });
+      const custom = choice('custom', 'edit', 'Personalizar área', 'Em breve', () => {}, true);
+      const roomsBox = h('div.vac-rooms-box', { hidden: true }, roomChips, mapBtn, pickHint);
+      const body = h('div.vac-sub-body', h('div.vac-choices', all, some, custom), roomsBox);
+      subSync = () => {
+        const mode = vacArea.get(id) || 'all';
+        all.classList.toggle('on', mode === 'all');
+        some.classList.toggle('on', mode === 'rooms');
+        roomsBox.hidden = mode !== 'rooms';
+        syncChips();
+      };
+      const view = openVacSub('Selecionar áreas', body, {
+        foot: [h('button.vac-btn.primary', { onclick: () => closeVacSub() }, 'Concluir')],
+        onClose: () => { setPicking(false); subArea = null; subSync = null; },
+      });
+      subArea = view.el;
+      chipsKey = '';
+      subSync();
+    }
+
+    /* ---------- Estação ---------- */
+    let wearKey = '';
+    let subWear = null;
+    function openStationSub() {
+      const press = (key, ask) => {
+        if (ui.editing) { nudge(); return; }
+        askConfirm(ask, () => {
+          haptic('medium');
+          vacuum.press(id, key).then((r) => { if (r === 'demo') showToast('Demonstração: nenhum comando foi enviado ao robô.', null, 'info'); }).catch(fail);
+        });
+      };
+      const hint = { empty: 'A base esvazia o reservatório de pó do robô.', wash: 'A base lava o esfregão do robô.', dry: 'A base seca o esfregão do robô.' };
+      const rounds = STATION_ACTIONS.map(([key, name, ic]) => {
+        const b = h('button.vac-round', { 'data-key': key, onclick: () => press(key, { title: `${name}?`, text: hint[key], ok: name }) },
+          h('span.vac-round-dot', icon(ic, 24, 1.7)), h('span.vac-round-label', name), h('span.vac-round-sub', 'Indisponível'));
+        return b;
+      });
+      const stops = STATION_STOPS.map(([key, name]) => h('button.vac-quiet', { 'data-key': key,
+        onclick: () => press(key, { title: `${name}?`, ok: name }) }, icon('circleStop', 14, 2), name));
+      const wearList = h('div.vac-wear', { hidden: true });
+      const wearDot = h('span.vac-dot', { hidden: true, title: 'Algum consumível está acabando' });
+      const wearLabel = h('span', 'Consumíveis');
+      const wearBtn = h('button.vac-more', { 'aria-expanded': 'false', onclick: () => {
+        haptic('light');
+        wearList.hidden = !wearList.hidden;
+        wearBtn.setAttribute('aria-expanded', String(!wearList.hidden));
+        wearBtn.classList.toggle('open', !wearList.hidden);
+        requestAnimationFrame(placeVacSub);
+      } }, icon('filter', 15, 1.8), wearLabel, wearDot, h('span.vac-chev', icon('down', 14, 2.2)));
+      const wearBox = h('div.vac-wear-box', wearBtn, wearList);
+      const toggle = h('button.toggle-chip.vac-toggle', { onclick: () => { haptic('light'); vacuum.setManual(id, !m().manual); } },
+        icon('map', 17), 'Mostrar trajeto e áreas bloqueadas', h('span.switch'));
+      const note = h('p.vac-note', icon('info', 15), 'Aparece sozinho durante a limpeza');
+      const noStation = h('p.vac-empty', 'A base não está configurada neste aspirador.');
+      const roundsRow = h('div.vac-rounds', ...rounds);
+      const stopsRow = h('div.vac-stops', ...stops);
+      const body = h('div.vac-sub-body', roundsRow, stopsRow, noStation, wearBox, toggle, note);
+      subSync = () => {
+        const v = m();
+        for (const b of rounds) {
+          const st = v.station[b.dataset.key];
+          b.hidden = !st && !v.cfg.station?.[b.dataset.key];
+          b.disabled = !st?.available || !v.online;
+          b.classList.toggle('na', !st?.available);
+        }
+        for (const b of stops) { const st = v.station[b.dataset.key]; b.hidden = !st?.available; b.disabled = !v.online; }
+        const none = !Object.keys(v.cfg.station || {}).length;
+        noStation.hidden = !none;
+        roundsRow.hidden = none;
+        stopsRow.hidden = !stops.some((b) => !b.hidden);
+        // consumables: bar and %, red below 20, amber below 50
+        const list = v.consumables;
+        wearBox.hidden = !list.length;
+        const key = list.map((c) => `${c.entity}:${c.percent}`).join('|');
+        if (key !== wearKey) {
+          wearKey = key;
+          wearDot.hidden = !list.some((c) => c.percent != null && c.percent <= 15);
+          wearBtn.classList.toggle('alert', !wearDot.hidden);
+          wearList.replaceChildren(...list.map((c) => {
+            const p = c.percent;
+            const tone = p == null ? '' : p < 20 ? 'low' : p < 50 ? 'mid' : 'ok';
+            const fill = h('i');
+            fill.style.setProperty('--p', `${p ?? 0}%`);
+            return h(`div.vac-wear-row${tone ? `.${tone}` : ''}`, icon(c.icon, 17, 1.8), h('span.vac-wear-name', c.label), h('div.vac-bar', fill), h('span.vac-wear-pct', p == null ? '–' : `${p}%`));
+          }));
+        }
+        // while working the path shows by itself: the switch keeps the user's own choice for afterwards
+        toggle.classList.toggle('on', v.overlay);
+        toggle.disabled = v.working;
+        toggle.setAttribute('aria-pressed', String(v.overlay));
+        note.hidden = !v.working;
+      };
+      wearKey = '';
+      openVacSub('Estação', body, { foot: [h('button.vac-btn.primary', { onclick: () => closeVacSub() }, 'Fechar')], onClose: () => { subSync = null; } });
+      subSync();
+    }
+
+    /* ---------- keeping the sheet up to date ---------- */
+    let subSync = null;
+    const syncArea = () => {
+      const v = m();
+      areaValue.textContent = areaSummary(vacArea.get(id) || 'all', v.rooms, vacuum.selection.get(id));
+      subSync?.();
+    };
+    const offSel = vacuum.selection.on((e) => { if (e.id === id) syncArea(); });
+    let shownIcon = '';
+    let wasWorking = false;
+    return {
+      close() { offSel(); closeVacSub(); sheet.classList.remove('picking'); world?.setRoomPick(null); },
+      nodes: [sheetHead(cfg.name, sub, mapToggle), status, actions, modeBtn, cards],
+      update() {
+        const v = m();
+        const working = v.working;
+        const here = working ? vacuumRoom(v) : null;
+        sub.replaceChildren(roomName.get(cfg.room), ' · ', h('b', STATE_PT[v.state] || v.state));
+        stateEl.textContent = [STATE_PT[v.state] || v.state, here?.name].filter(Boolean).join(' · ');
+        pic.classList.toggle('working', working);
+        status.classList.toggle('offline', !v.online);
+        batText.textContent = v.battery != null ? `${v.battery}%` : '–';
+        const bIcon = batteryIcon(v.battery, v.state === 'docked');
+        if (batIcon.dataset.i !== bIcon) { batIcon.dataset.i = bIcon; batIcon.replaceChildren(icon(bIcon, 15, 2)); }
+        batPill.classList.toggle('low', v.battery != null && v.battery < 20);
+        modeBtn.hidden = !working && !clean;
+        modeBtn.classList.toggle('on', Boolean(clean));
+        modeBtn.setAttribute('aria-pressed', String(Boolean(clean)));
+        const pausing = v.state === 'cleaning' || v.state === 'returning';
+        const want = pausing ? 'pause' : 'play';
+        if (want !== shownIcon) { shownIcon = want; runIcon.replaceChildren(icon(want, 16, 2.2)); }
+        runLabel.textContent = pausing ? 'Pausar' : v.state === 'paused' ? 'Continuar' : 'Iniciar';
+        run.disabled = !v.online;
+        dock.disabled = !v.online || v.state === 'docked' || v.state === 'returning';
+        locate.disabled = !v.online;
+        // the three buttons say what they hold now
+        modesCard.hidden = !MODE_SECTIONS.some(([k]) => v.selects[k]);
+        modesValue.textContent = modesSummary(v.selects, label) || '–';
+        syncArea();
+        const st = stationSummary(v.station, v.consumables);
+        stationValue.textContent = st.text;
+        stationCard.classList.toggle('warn', st.warn);
+        // the embed shows the map by itself while it works (and hides it again after, unless opened by hand)
+        if (embed) {
+          if (working && !wasWorking) embedMap.auto();
+          wasWorking = working;
+          embedMap.sync(working);
+          mapToggle.classList.toggle('on', embedMap.shown);
+          mapToggle.setAttribute('aria-pressed', String(embedMap.shown));
+          mapLabel.textContent = embedMap.shown ? 'Ocultar mapa' : 'Ver mapa';
+        }
+      },
+    };
+  }
+
+  /* ---------- Modo limpeza: a high, fixed view of the room it is cleaning, with a strip of facts ---------- */
+
+  const workingVacuum = () => [...vacuumCfg.values()].map((c) => vacuum.get(c.id)).find((v) => v?.working) || null;
+  function setCleanMode(on) {
+    if (on) {
+      const v = clean ? vacuum.get(clean.id) : workingVacuum();
+      if (clean || !v?.working || !world) return;
+      const mine = { id: v.id, room: null };
+      clean = mine;
+      haptic('light');
+      world.cleaningView(v.id, (room) => { if (clean === mine) { mine.room = room; renderStrip(); } });
+    } else {
+      if (!clean) return;
+      clean = null;
+      haptic('light');
+      world?.cleaningView(null);
+    }
+    update();
+  }
+  function renderStrip() {
+    const v = clean && vacuum.get(clean.id);
+    if (!v) return;
+    const here = clean.room || vacuumRoom(v);
+    stripState.textContent = [STATE_PT[v.state] || v.state, here?.name].filter(Boolean).join(' · ');
+    const left = v.queue.map((rid) => v.rooms.find((r) => r.id === rid)?.name).filter((n) => n && n.toLowerCase() !== here?.name?.toLowerCase());
+    const f = (n) => String(n).replace('.', ',');
+    stripMeta.textContent = [
+      left.length ? `Na fila: ${left.join(', ')}` : null,
+      v.stats.area != null ? `${f(v.stats.area)} m²` : null,
+      v.stats.minutes != null ? `${v.stats.minutes} min` : null,
+      v.battery != null ? `Bateria ${v.battery}%` : null,
+    ].filter(Boolean).join(' · ');
+  }
+  /** Shows or hides the button and the strip, and leaves the mode by itself when the work ends. */
+  function syncClean() {
+    if (clean && !vacuum.get(clean.id)?.working) {
+      clean = null;
+      world?.cleaningView(null);
+      showToast('Modo limpeza encerrado: o aspirador voltou à base', null, 'info');
+    }
+    cleanBtn.hidden = !clean && !workingVacuum();
+    cleanBtn.classList.toggle('on', Boolean(clean));
+    cleanBtn.setAttribute('aria-pressed', String(Boolean(clean)));
+    card.classList.toggle('cleaning', Boolean(clean));
+    strip.hidden = !clean;
+    if (clean) renderStrip();
   }
 
   function tvTile(cfg) {
@@ -1198,6 +1712,7 @@ export function createPanel(root, config, store, { onFocus, onMenu, cameraAccess
   for (const cfg of config.acs) tiles.set(cfg.id, acTile(cfg));
   for (const cfg of config.tvs) tiles.set(cfg.id, tvTile(cfg));
   for (const cfg of config.lights) tiles.set(cfg.id, lightTile(cfg));
+  for (const cfg of vacuumCfg.values()) tiles.set(cfg.id, vacuumTile(cfg));
   // cameras only where they can play (the apps and the Home Assistant edition), in the strip
   const camTiles = cameraAccess?.available ? (config.cameras || []).map(cameraTile) : [];
   function renderCamStrip() {
@@ -1226,7 +1741,7 @@ export function createPanel(root, config, store, { onFocus, onMenu, cameraAccess
   }
 
   // A room's tiles: ACs, TVs, then lights, unless rearranged.
-  const KIND_ORDER = { ac: 0, tv: 1, light: 2, camera: 3 };
+  const KIND_ORDER = { ac: 0, tv: 1, light: 2, vacuum: 2.5, camera: 3 };
   function roomDevices(roomId) {
     const all = [...tiles.values()].filter((t) => t.cfg.room === roomId).sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind]);
     const byId = new Map(all.map((t) => [t.cfg.id, t]));
@@ -1244,9 +1759,9 @@ export function createPanel(root, config, store, { onFocus, onMenu, cameraAccess
   // on a phone, so a small card is square): small (one column), wide (two, a strip), big
   // (two, square), full (the whole row).
   const SIZES = {
-    light: ['small', 'wide', 'big', 'full'], camera: ['small', 'wide', 'big', 'full'], ac: ['wide', 'big'], tv: ['wide', 'big'], gate: ['wide', 'medium', 'big', 'full'], toggle: ['wide', 'full'],
+    light: ['small', 'wide', 'big', 'full'], camera: ['small', 'wide', 'big', 'full'], ac: ['wide', 'big'], tv: ['wide', 'big'], vacuum: ['wide', 'big', 'full'], gate: ['wide', 'medium', 'big', 'full'], toggle: ['wide', 'full'],
   };
-  const DEFAULT_SIZE = { light: 'wide', camera: 'wide', ac: 'big', tv: 'big', gate: 'big', toggle: 'full' };
+  const DEFAULT_SIZE = { light: 'wide', camera: 'wide', ac: 'big', tv: 'big', vacuum: 'big', gate: 'big', toggle: 'full' };
   const SIZE_NAME = { small: 'Pequeno', wide: 'Largo', big: 'Grande', full: 'Faixa' };
   // The gate: a strip without the picture, a medium card (the picture beside the name), the
   // square, and the square stretched sideways (four columns, as tall as the square).
@@ -1728,7 +2243,7 @@ export function createPanel(root, config, store, { onFocus, onMenu, cameraAccess
 
   let sheetView = null;
 
-  const cfgOf = (target) => ({ light: store.lightCfg, ac: store.acCfg, tv: store.tvCfg, gate: store.gateCfg })[target.kind]?.get(target.id);
+  const cfgOf = (target) => ({ light: store.lightCfg, ac: store.acCfg, tv: store.tvCfg, gate: store.gateCfg, vacuum: vacuumCfg })[target.kind]?.get(target.id);
 
   /** A device picked in the model: its room first, then its menu, so a stray click never
    *  switches anything; the menu's own button does. */
@@ -1773,7 +2288,7 @@ export function createPanel(root, config, store, { onFocus, onMenu, cameraAccess
     ui.pinned = null;
     ui.sheet = target;
     sheetView = target.kind === 'ac' ? acSheet(target.id) : target.kind === 'tv' ? tvSheet(target.id)
-      : target.kind === 'gate' ? gateSheet(target.id) : target.kind === 'organize' ? organizeSheet()
+      : target.kind === 'gate' ? gateSheet(target.id) : target.kind === 'vacuum' ? vacuumSheet(target.id) : target.kind === 'organize' ? organizeSheet()
         : target.kind === 'info' ? infoSheet(target.id) : lightSheet(target.id);
     sheet.replaceChildren(...sheetView.nodes);
     panel.classList.add('hidden');
@@ -1782,15 +2297,16 @@ export function createPanel(root, config, store, { onFocus, onMenu, cameraAccess
     sheet.inert = false;
     card.classList.add('detail');
     hideTooltip();
-    const room = target.kind === 'tv' ? store.tvCfg.get(target.id).room : target.kind === 'light' ? store.lightCfg.get(target.id).room : null;
-    onFocus(['ac', 'tv', 'gate'].includes(target.kind) ? target : target.kind === 'organize' ? null
+    const room = target.kind === 'tv' ? store.tvCfg.get(target.id).room : target.kind === 'light' ? store.lightCfg.get(target.id).room
+      : target.kind === 'vacuum' ? vacuumCfg.get(target.id).room : null;
+    onFocus(['ac', 'tv', 'gate', 'vacuum'].includes(target.kind) ? target : target.kind === 'organize' ? null
       : { kind: 'room', id: target.kind === 'info' ? target.id : tabOf(room) });
     update();
     world?.pin(pinnable(target) ? target : null);
   }
 
   function closeSheet() {
-    if (!ui.sheet) return false;
+    if (!ui.sheet || embed) return false;
     ui.sheet = null;
     sheetView?.close?.();
     sheetView = null;
@@ -1997,6 +2513,9 @@ export function createPanel(root, config, store, { onFocus, onMenu, cameraAccess
       const cfg = store.tvCfg.get(hit.id);
       const t = state.tvs[hit.id];
       name = cfg.name; status = tvStatus(t, cfg); on = t.on; color = TV_BLUE;
+    } else if (hit.kind === 'vacuum') {
+      const m = vacuum.get(hit.id);
+      name = m.cfg.name; status = vacuumStatus(m); on = m.working; color = '#2f8cff';
     } else if (hit.kind === 'gate') {
       const cfg = store.gateCfg.get(hit.id);
       const g = state.gates[hit.id];
@@ -2102,8 +2621,8 @@ export function createPanel(root, config, store, { onFocus, onMenu, cameraAccess
     // Every light off: a plain 0 and a green leaf, rather than a "Nenhuma" that reads as missing.
     homeSub.replaceChildren(
       onCount ? h('span.live') : h('span.eco-leaf', { title: 'Todas as luzes apagadas' }, icon('leaf', 13, 2.2)),
-      h('b', onCount ? `${onCount} de ${lights.length}` : '0'), onCount === 1 ? ' luz acesa' : ' luzes acesas',
-      acsOn.length ? ` · Ar ${acsOn[0].target}°` : '');
+      h('span.home-sub-text', h('b', onCount ? `${onCount} de ${lights.length}` : '0'), onCount === 1 ? ' luz acesa' : ' luzes acesas',
+        acsOn.length ? ` · Ar ${acsOn[0].target}°` : ''));
     const scope = powerScope();
     power.classList.toggle('on', scope.lights.some((l) => state.lights[l.id].on) || scope.acs.some((a) => state.acs[a.id].on));
     const powerTitle = scope.tab ? `Ligar / desligar tudo em ${tabName.get(scope.tab)}` : 'Ligar / desligar a casa toda';
@@ -2134,7 +2653,9 @@ export function createPanel(root, config, store, { onFocus, onMenu, cameraAccess
     // (a camera on screen brings the model's side back while it is open: the box sits there)
     // The cameras' page has no model: the picture sits in the page, under the camera chips.
     const camPage = Boolean(camConsole) && ui.room === CAM_TAB && !ui.editing;
-    const mapOff = camPage || (arr.mapHidden && ui.room === 'all' && !ui.sheet && !camBox.isOpen);
+    // The map card (?embed=map) is only the model: the web app's "map put away" (same origin, same storage) never hides it.
+    const mapCard = document.documentElement.classList.contains('embed-mapa');
+    const mapOff = !mapCard && (camPage || (arr.mapHidden && ui.room === 'all' && !ui.sheet && !camBox.isOpen));
     card.classList.toggle('map-off', mapOff);
     card.classList.toggle('cam-page', camPage);
     if (camPage && camBox.el.parentElement !== camConsole.videoSlot) { camConsole.videoSlot.append(camBox.el); camBox.setInline(true); }
@@ -2143,7 +2664,10 @@ export function createPanel(root, config, store, { onFocus, onMenu, cameraAccess
     mapBtn.classList.toggle('on', !arr.mapHidden);
     card.classList.toggle('cam-open', camBox.isOpen && !camPage);
     // the weather: on the start page only, not while the cards are being arranged
-    if (weather) weather.el.hidden = ui.room !== 'all' || ui.editing;
+    if (weather) {
+      weather.el.hidden = ui.room !== 'all' || ui.editing;
+      weather.setCompact(ui.room === 'all' && !mapOff);
+    }
     if (camConsole) {
       camConsole.el.hidden = ui.room !== CAM_TAB || ui.editing;
       camConsole.show(ui.room === CAM_TAB ? camBox.currentId : null);
@@ -2151,6 +2675,7 @@ export function createPanel(root, config, store, { onFocus, onMenu, cameraAccess
     // the start page laid sideways without the map, and a camera opening or closing over it
     if (sideways() !== laidSideways) layoutTiles(true);
 
+    syncClean();
     updatePin();
     for (const t of tiles.values()) t.update();
     for (const t of [...gateTiles, ...toggleTiles, ...camTiles]) t.update();
@@ -2160,10 +2685,14 @@ export function createPanel(root, config, store, { onFocus, onMenu, cameraAccess
   }
 
   store.on(() => update());
+  // the vacuum's state or battery changed (its moving does not touch the panel)
+  // A new map can bring the rooms (and their outlines), which the sheet lists: refresh then too.
+  vacuum?.on(({ what }) => { if (what === 'state' || (what === 'map' && ui.sheet?.kind === 'vacuum')) update(); });
   // Out of sight (the panel closed, the tablet asleep, another app in front): the camera stops.
   document.addEventListener('visibilitychange', () => { if (document.hidden && camBox.isOpen) toggleCamera(); });
   window.addEventListener('keydown', (ev) => {
     if (ev.key === 'Escape' && closeConfirm()) return;
+    if (ev.key === 'Escape' && closeVacSub()) return;
     if (ev.key === 'Escape' && camBox.isOpen && !ui.sheet) { toggleCamera(); return; }
     if (ev.key === 'Escape' && ui.editing) { setEditing(false); return; }
     if (ev.key === 'Escape' && !closeSheet() && !unpin()) onMenu(null, 'escape');

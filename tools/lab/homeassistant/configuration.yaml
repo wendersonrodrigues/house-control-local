@@ -10,6 +10,8 @@ homeassistant:
   latitude: 51.5
   longitude: -0.12
   elevation: 10
+  # pacote de energia estimada (tools/ha-energia): o homeassistant.sh copia para config/packages
+  packages: !include_dir_named packages
   # the Alexa (Echo Show Família): the device's own entities begin with this name (ui/alexa.js)
   customize:
     media_player.home_office_echo_show_familia:
@@ -26,6 +28,9 @@ config:
 zeroconf:
 
 demo:
+
+# o painel de Energia (a casa real tem); usado para testar tools/ha-energia
+energy:
 
 # --- HomeOs Bar: as entidades da casa real, com os mesmos IDs, para testar sem a casa ---
 # Cada luz é um template sobre um input_boolean lab_*; o portão também.

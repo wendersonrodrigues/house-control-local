@@ -5,9 +5,18 @@
 //   2. opened on its own (Safari, or added to the Home Screen) it uses the sign-in this
 //      browser already has for Home Assistant, or asks Home Assistant's own login page once,
 //      then keeps refreshing that session like the frontend does.
-// Either way the result is { call(message), subscribe(message, onEvent) → unsubscribe, base }.
+// Either way the result is { call(message), subscribe(message, onEvent) → unsubscribe, api(path), base }.
+
+import { call as nativeCall, isNative } from '../bridge.js';
 
 const OWN_KEY = 'homeos:ha-auth:v1';
+
+/** A GET on Home Assistant's REST API (`path` after /api/), with a bearer token; the JSON back. */
+async function apiGet(base, token, path) {
+  const res = await fetch(`${base}/api/${path}`, { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
+  if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status });
+  return res.json();
+}
 const read = (key) => { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; } };
 const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode */ } };
 
@@ -18,12 +27,17 @@ async function borrowed() {
     host = window.parent !== window ? window.parent : null;
     if (!host?.hassConnection) return null; // another origin throws; not inside HA is undefined
   } catch { return null; }
-  const { conn } = await host.hassConnection;
+  const { conn, auth } = await host.hassConnection;
   return {
     kind: 'frontend',
     base: location.origin,
     call: (msg) => conn.sendMessagePromise(msg),
     subscribe: (msg, fn) => conn.subscribeMessage(fn, msg), // resolves to the unsubscribe
+    // the REST API, with the frontend's own token (refreshed by it when it ran out)
+    api: async (path) => {
+      if (auth.expired) await auth.refreshAccessToken();
+      return apiGet(location.origin, auth.accessToken, path);
+    },
     onReconnect: (fn) => conn.addEventListener('ready', fn),
     close: () => {},
   };
@@ -210,6 +224,7 @@ async function socket(bases, token, kind) {
         try { await send({ type: 'unsubscribe_events', subscription: current }); } catch { /* gone with the socket */ }
       };
     },
+    api: async (path) => apiGet(bases[at], await token(), path),
     onReconnect: (fn) => reconnected.add(fn),
     close: () => { closed = true; ws?.close(); },
   };
@@ -220,8 +235,12 @@ async function socket(bases, token, kind) {
  * own connection lives in Swift: the page opens this one only for what Swift does not carry
  * (a camera's live video). `bases`: the addresses to try, in order.
  */
-export function connectWithToken(bases, token) {
-  return socket(bases.filter(Boolean), async () => token, 'token');
+export async function connectWithToken(bases, token) {
+  const conn = await socket(bases.filter(Boolean), async () => token, 'token');
+  // The page of the Mac app comes from a URL scheme of its own, so a fetch with a bearer token to
+  // Home Assistant is blocked by CORS: Swift does the GET itself ('ha.api', allow-listed there).
+  if (isNative) conn.api = (path) => nativeCall('ha.api', { path });
+  return conn;
 }
 
 /** Home Assistant, however this page can reach it. */

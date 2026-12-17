@@ -14,14 +14,14 @@ const MAX_SIZE = 2048;
 const PAD = 0.45; // the plinth around the model
 const LAYER = 7;  // what the bake camera sees: the floors and the one light being baked
 
-export function createShadowBake(renderer, scene, bounds, receivers, { sun, lamps }) {
+export function createShadowBake(renderer, scene, bounds, receivers, { sun, lamps, texelsPerMetre = TEXELS_PER_METRE }) {
   const minX = bounds.minX - PAD;
   const maxX = bounds.maxX + PAD;
   const minZ = bounds.minZ - PAD;
   const maxZ = bounds.maxZ + PAD;
   const W = maxX - minX;
   const D = maxZ - minZ;
-  const scale = Math.min(TEXELS_PER_METRE, MAX_SIZE / Math.max(W, D));
+  const scale = Math.min(texelsPerMetre, MAX_SIZE / Math.max(W, D));
   const size = [Math.max(4, Math.round(W * scale)), Math.max(4, Math.round(D * scale))];
 
   // Texture 0 is the sun's alone (it is baked again as the day goes by); the lamps fill the
@@ -30,7 +30,8 @@ export function createShadowBake(renderer, scene, bounds, receivers, { sun, lamp
   lamps.forEach((l, i) => channel.set(l, 4 + i));
   const count = 1 + Math.ceil(lamps.length / 4);
   const targets = Array.from({ length: count }, () => new THREE.WebGLRenderTarget(size[0], size[1], {
-    type: THREE.UnsignedByteType, depthBuffer: true, generateMipmaps: false,
+    // no depth buffer: the bake materials neither test nor write depth (MAX blending is order-free)
+    type: THREE.UnsignedByteType, depthBuffer: false, generateMipmaps: false,
     minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter,
   }));
 
@@ -104,7 +105,7 @@ export function createShadowBake(renderer, scene, bounds, receivers, { sun, lamp
       const group = all.filter((l) => lights.includes(l) && Math.floor(channel.get(l) / 4) === t);
       if (!group.length) continue;
       renderer.setRenderTarget(targets[t]);
-      renderer.clear(true, true, false);
+      renderer.clear(true, false, false);
       for (const l of all) l.castShadow = false;
       for (const l of group) {
         l.castShadow = true;

@@ -299,6 +299,16 @@ const greetCard = (cols, mq) => ({ type: 'markdown', content: GREETING, text_onl
 const weatherCard = (cols, mq) => ({ type: 'weather-forecast', entity: 'weather.forecast_casa', forecast_type: 'daily', show_current: true, show_forecast: true,
   forecast_slots: 5, name: 'Tempo', grid_options: { columns: cols }, visibility: [{ condition: 'screen', media_query: mq }],
   ...mod(GLASS + ' ha-card { padding: 12px 14px !important; } .name-state .name { display: none; } .name-state .state { white-space: normal !important; overflow: visible !important; line-height: 1.2; } .temp { font-size: 30px !important; } .forecast .temp { font-size: 13px !important; } .forecast .day { font-size: 12px; }') });
+// "Quem mais gasta no mês": os 5 maiores sensor.<id>_energia_estimada_mes (kWh) e o custo (kWh x preço do kWh).
+const RANKING = `{%- set preco = states('input_number.energia_preco_kwh') | float(0) -%}
+{%- set ns = namespace(l=[]) -%}
+{%- for s in states.sensor if s.entity_id.endswith('_energia_estimada_mes') and not s.entity_id.startswith('sensor.casa_') -%}
+{%- set ns.l = ns.l + [(s.state | float(0), s.name | replace(' – energia no mês', ''))] -%}
+{%- endfor -%}
+{%- for k, n in (ns.l | sort(reverse=true))[:5] %}
+**{{ loop.index }}. {{ n }}** · {{ k | round(1) | replace('.', ',') }} kWh · R$ {{ '%.2f' | format(k * preco) | replace('.', ',') }}
+{% endfor -%}`;
+
 const home = view('Casa', 'casa', 'mdi:home', [
   { type: 'grid', column_span: 4, cards: [greetCard(5, WIDE), weatherCard(7, WIDE), greetCard(12, NARROW), weatherCard(12, NARROW)] },
   section('Atalhos', [
@@ -309,6 +319,14 @@ const home = view('Casa', 'casa', 'mdi:home', [
   section('Cômodos', ROOMS.map(([p, a, n]) => area(p, a, n, 6)), 'mdi:floor-plan', 2),
   // o portão e os ares: os cards com foto, do mesmo tamanho, dois por linha
   section('Portão e ar', [gate(), acCard('climate.central_sala', 'Ar da Sala'), acCard('climate.central_quarto', 'Ar do Quarto')], 'mdi:home-thermometer-outline'),
+  // Energia ESTIMADA (pacote tools/ha-energia): potência agora, custos e o ranking do mês. O título leva ao painel de Energia.
+  { type: 'grid', column_span: 1, cards: [heading('Energia', 'mdi:flash', '/energy'),
+    info('sensor.casa_potencia_estimada', 'Agora', 'mdi:flash', { grid_options: { columns: 6 } }),
+    info('sensor.casa_custo_estimado_hoje', 'Custo hoje', 'mdi:currency-brl', { grid_options: { columns: 6 } }),
+    info('sensor.casa_custo_estimado_mes', 'Custo no mês', 'mdi:calendar-month', { grid_options: { columns: 6 } }),
+    info('sensor.casa_custo_medio_diario', 'Média por dia', 'mdi:chart-timeline-variant', { grid_options: { columns: 6 } }),
+    info('sensor.casa_custo_projetado_mes', 'Projeção do mês', 'mdi:chart-line', { grid_options: { columns: 6 } }),
+    { type: 'markdown', title: 'Quem mais gasta no mês', content: RANKING, ...mod() }] },
   section('Mídia', [tvCard('media_player.tv_lg', 'TV LG', 'mdi:television'), appleTv(),
     tvCard('media_player.home_office_monitor_lg_webos', 'Monitor LG', 'mdi:monitor'),
     alexa()], 'mdi:play-circle-outline'),

@@ -8,8 +8,11 @@ import { createWorld } from '../three/world.js';
 import { FURNITURE_TYPES, footprint } from '../three/furniture.js';
 import { h, clamp } from '../ui/dom.js';
 import { icon, ROOM_ICONS, roomIcon } from '../ui/icons.js';
-import { isNative, isPhone, call, post, haptic, incoming } from '../bridge.js';
+import { isNative, isPhone, isHA, call, post, haptic, incoming } from '../bridge.js';
 import { createConnections } from './connections.js';
+import { createVacuum } from '../vacuum/live.js';
+import { createCameraAccess } from '../camera/access.js';
+import { connectHA } from '../ha/connection.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const sv = (tag, attrs = {}, ...kids) => {
@@ -49,13 +52,44 @@ const REGIONS = [
   ['cn', 'China'], ['in', 'India'], ['sg', 'Singapore'],
 ];
 
+const VAC_BLUE = '#2f8cff';
 const round = (v, step = 0.05) => Math.round(v / step) * step;
 const fix = (v) => Math.round(v * 1000) / 1000;
 const slug = (t) => String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'item';
 
+// A vacuum controller of its own for the editor's reference marker. The plan's rooms are frozen at
+// the editor's opening so editing a room never shifts the robot's calibration. Without a line to
+// Home Assistant (or its map) the controller never calibrates and the marker says so.
+async function startVacuumRef(doc) {
+  try {
+    const raw = structuredClone(doc);
+    if (!raw.vacuums) {
+      const bundled = await loadRawConfig().catch(() => null);
+      const rooms = new Set((raw.rooms || []).map((r) => r.id));
+      if (bundled?.vacuums) raw.vacuums = bundled.vacuums.filter((v) => rooms.has(v.room));
+    }
+    if (!raw.vacuums?.length) return null;
+    const config = normalize(raw);
+    const access = createCameraAccess({ ha: isHA ? connectHA() : null });
+    const demo = new URLSearchParams(location.search).has('vacuumDemo') || (import.meta.env.DEV && !access.available);
+    const ref = createVacuum({ config, access, demo });
+    if (!ref.available) return ref; // no line to Home Assistant: the marker stays "unknown"
+    ref.run();                       // for as long as the editor is open
+    return ref;
+  } catch (e) {
+    console.warn('[vacuum] referência no editor indisponível:', e);
+    return null;
+  }
+}
+
 export async function bootEditor(root) {
   let doc = structuredClone(await loadRawConfig());
   for (const key of Object.values(KEYS)) doc[key] ||= [];
+
+  // The robot vacuum as a READ-ONLY reference on the plan: its dock and where it is now, read from
+  // the robot's own map (vacuum/live.js, matched to the plan as it was when the editor opened).
+  // It lives outside `doc`: never selected, dragged, saved, exported or used for snapping.
+  const vacuumRef = await startVacuumRef(doc);
 
   // "connections", "service:smartlife|homeassistant|hue|homekit": where the editor opens
   // (HOUSE_OPEN_EDITOR, or the Mac's Settings window through incoming.openSection).
@@ -553,8 +587,52 @@ export async function bootEditor(root) {
       if (big) kids.push(sv('circle', { cx: x + w, cy: z + d, r: 0.55, class: 'hit', 'data-kind': 'resize', 'data-index': sel.index }));
       kids.push(sv('circle', { cx: x + w, cy: z + d, r: big ? 0.24 : 0.16, class: 'p-handle', 'data-kind': 'resize', 'data-index': sel.index }));
     }
+    kids.push(vacuumLayer());
     plan.replaceChildren(...kids);
   }
+
+  /* ---------- the robot vacuum, for reference only ---------- */
+
+  // One group kept apart from the plan's own items: no data-kind and no pointer events, so clicks
+  // and drags go straight through to what is under it. Nothing here touches `doc`.
+  const vacLayer = sv('g', { class: 'p-vacuum', 'pointer-events': 'none', 'aria-hidden': 'true' });
+  function paintVacuum() {
+    const kids = [];
+    for (const v of vacuumRef?.list() ?? []) {
+      const room = doc.rooms.find((r) => r.id === v.cfg.room);
+      const glyph = (x, z, unknown) => {
+        const g = sv('g', { class: `vac-ref${unknown ? ' unknown' : ''}`, transform: `translate(${x} ${z})` },
+          sv('title', {}, document.createTextNode(unknown ? 'Posição desconhecida (só referência)' : 'Posição vinda do robô (só referência)')),
+          sv('circle', { r: 0.3, class: 'disc' }),
+          // the vacuum icon (a 24-unit grid) scaled into the disc
+          sv('g', { class: 'ico', transform: 'translate(-0.2 -0.2) scale(0.0167)' }));
+        const ico = icon('vacuum', 24, 1.8);
+        g.querySelector('.ico').innerHTML = ico.innerHTML;
+        g.append(sv('text', { y: 0.62, class: 'cap' }, document.createTextNode(`${v.cfg.name || 'Aspirador'} · referência`)),
+          unknown ? sv('text', { y: 0.86, class: 'cap sub' }, document.createTextNode('posição desconhecida')) : null);
+        return g;
+      };
+      if (v.calibrated && v.dock) {
+        const d = v.dock;
+        // the dock: a small plate against the wall, facing out into the room
+        const ang = (Math.atan2(d.out[1], d.out[0]) * 180) / Math.PI;
+        const near = d.distance < 0.8;
+        const dx = near ? d.wall[0] : d.x;
+        const dz = near ? d.wall[1] : d.z;
+        kids.push(sv('g', { class: 'vac-dock', transform: `translate(${dx} ${dz}) rotate(${ang})` },
+          sv('rect', { x: 0.05, y: -0.15, width: 0.12, height: 0.3, rx: 0.03 })));
+        // the robot: where it is now, or on the dock when it is at rest there
+        const p = v.pos;
+        if (p) kids.push(glyph(p.x, p.z, false));
+      } else if (room) {
+        const [x, z, w, d] = room.rect;
+        kids.push(glyph(x + w / 2, z + d / 2 + 0.7, true));
+      }
+    }
+    vacLayer.replaceChildren(...kids);
+  }
+  vacuumRef?.on(({ what }) => { if (what !== 'state') paintVacuum(); });
+  function vacuumLayer() { paintVacuum(); return vacLayer; }
 
   // On the Mac: the wheel or a pinch zooms where the pointer is, the right / middle button or
   // Shift / Option + drag slides the plan, a double click on the floor shows it all again.

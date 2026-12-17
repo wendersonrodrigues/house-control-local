@@ -11,6 +11,7 @@ import { rawArrangement, adoptArrangement } from './ui/arrange.js';
 import { connectHA } from './ha/connection.js';
 import { attachHomeAssistant } from './ha/provider.js';
 import { createCameraAccess } from './camera/access.js';
+import { createVacuum } from './vacuum/live.js';
 import { publishWidgets, runWidgetAction } from './widgets.js';
 
 const DEMO_PLANS = [
@@ -18,12 +19,18 @@ const DEMO_PLANS = [
   { id: 'home', name: 'Demonstração · Apartamento' },
   { id: 'studio', name: 'Demonstração · Estúdio' },
 ];
-const STAGE_INSETS = [62, 50]; // header above, panel overlap below
 
 const app = document.getElementById('app');
 if (isNative) document.documentElement.classList.add('native');
 if (isTouch) document.documentElement.classList.add('ios');
 if (isHA) document.documentElement.classList.add('ha');
+// ?embed=vacuum&device=<vacuum id>: only the model on the robot and its sheet (the Home Assistant card)
+const EMBED = new URLSearchParams(location.search).get('embed') === 'vacuum';
+if (EMBED) document.documentElement.classList.add('embed-vacuum');
+// ?embed=map[&room=<id>]: only the model filling the window (the Home Assistant card "homeos-mapa-card").
+// Not the same as html.embed-map, which is the vacuum embed's "Ver mapa" state.
+const EMBED_MAP = new URLSearchParams(location.search).get('embed') === 'map';
+if (EMBED_MAP) document.documentElement.classList.add('embed-mapa');
 
 // Added to the Home Screen (iPhone, iPad), iOS can make the page shorter than the screen
 // (100% stops short by about the status bar), which leaves a band under the room tabs. When
@@ -61,12 +68,14 @@ function setLiteMode(on) {
   try { if (on) localStorage.setItem(LITE_KEY, '1'); else localStorage.removeItem(LITE_KEY); } catch { /* private mode */ }
 }
 
-// Height of the status bar / Dynamic Island on a phone; 0 everywhere else.
-function safeAreaTop() {
-  const probe = document.body.appendChild(h('div', { style: { position: 'fixed', paddingTop: 'var(--safe-top-preview, env(safe-area-inset-top, 0px))' } }));
-  const top = parseFloat(getComputedStyle(probe).paddingTop) || 0;
-  probe.remove();
-  return top;
+// "Sempre noite": keeps the model at night instead of following the sun (three/world.js). Per device:
+// 'cycle' (default) or 'night'.
+const DAYLIGHT_KEY = 'homeos.daylight';
+function alwaysNight() {
+  try { return localStorage.getItem(DAYLIGHT_KEY) === 'night'; } catch { return false; }
+}
+function setAlwaysNight(on) {
+  try { if (on) localStorage.setItem(DAYLIGHT_KEY, 'night'); else localStorage.removeItem(DAYLIGHT_KEY); } catch { /* private mode */ }
 }
 
 // The HA edition's loading screen (put in app.html by scripts/deploy-ha.sh): a line of what
@@ -92,13 +101,63 @@ async function syncedPlan(ha) {
   }
 }
 
-function fatal(title, error) {
+function fatal(title, error, message = 'Não foi possível carregar a planta. Corrija o arquivo e recarregue, ou escolha outra planta pelo ícone da barra de menu.') {
   hideSplash();
   console.error(error);
-  app.replaceChildren(h('div.fatal', h('h1', title),
-    'Não foi possível carregar a planta. Corrija o arquivo e recarregue, ou escolha outra planta pelo ícone da barra de menu.',
+  app.replaceChildren(h('div.fatal', h('h1', title), message,
     h('code', String(error?.message || error))));
   post('ready', { error: String(error?.message || error) });
+}
+
+// WebGL can be refused for a moment (page in the background, too many contexts, little GPU
+// memory). Show a notice over the page and try again: when the page comes back to the screen,
+// and on a growing delay while it is visible. Resolves with the world once one is born.
+function createWorldRetrying(make) {
+  const DELAYS = [2000, 5000, 15000, 30000, 60000];
+  return new Promise((resolve) => {
+    let overlay = null;
+    let timer = 0;
+    let attempt = 0;
+    let lastTry = 0;
+    const events = [[document, 'visibilitychange'], [window, 'pageshow'], [window, 'focus']];
+    function attemptNow(force = false) {
+      clearTimeout(timer);
+      timer = 0;
+      if (document.hidden && !force) return; // the next visibilitychange tries again (the first try runs even hidden: the Mac boots its panel unseen)
+      if (!force && performance.now() - lastTry < 800) return schedule(); // focus + pageshow arrive together
+      lastTry = performance.now();
+      let created;
+      try {
+        created = make();
+      } catch (error) {
+        console.error(error);
+        show(error);
+        post('ready', { error: String(error?.message || error) });
+        schedule();
+        return;
+      }
+      for (const [target, type] of events) target.removeEventListener(type, onSign);
+      overlay?.remove();
+      resolve(created);
+    }
+    const onSign = () => attemptNow();
+    function schedule() {
+      clearTimeout(timer);
+      if (document.hidden) return;
+      timer = setTimeout(attemptNow, DELAYS[Math.min(attempt++, DELAYS.length - 1)]);
+    }
+    function show(error) {
+      hideSplash();
+      const box = h('div.fatal', h('h1', 'Mapa 3D indisponível'),
+        'O navegador não liberou o 3D agora. Isso costuma passar sozinho; o mapa tenta de novo quando a página volta para a tela.',
+        h('code', String(error?.message || error)),
+        h('button', { type: 'button', onclick: () => { attempt = 0; attemptNow(true); } }, 'Tentar de novo'));
+      if (overlay) overlay.replaceChildren(box);
+      else { overlay = h('div.fatal-wrap', box); document.body.append(overlay); }
+    }
+    for (const [target, type] of events) target.addEventListener(type, onSign);
+    attemptNow(true);
+  });
 }
 
 async function boot() {
@@ -124,6 +183,8 @@ async function boot() {
         const extra = (bundled.tvs || []).filter((t) => !have.has(t.id) && rooms.has(t.room));
         if (extra.length) raw = { ...raw, tvs: [...(raw.tvs || []), ...extra] };
         if (!raw.weather && bundled.weather) raw = { ...raw, weather: bundled.weather };
+        // the vacuum (and how its map is matched) follows the bundled plan too
+        if (!raw.vacuums && bundled.vacuums) raw = { ...raw, vacuums: bundled.vacuums.filter((v) => rooms.has(v.room)) };
         // the cameras' page: its controls and the cameras' zones follow the bundled plan
         if (bundled.cameraControls) raw = { ...raw, cameraControls: bundled.cameraControls };
         if (raw.cameras?.length) {
@@ -172,9 +233,16 @@ async function boot() {
   }
 
   let world;
+  // the cameras' line to Home Assistant: the page's own on the HA edition, Swift's token in the apps
+  const cameraAccess = createCameraAccess({ ha: haReady });
+  // The robot vacuum. Without Home Assistant (the dev server) a made-up one plays, or with
+  // ?vacuumDemo anywhere.
+  const vacuum = config.vacuums.length ? createVacuum({
+    config, access: cameraAccess,
+    demo: new URLSearchParams(location.search).has('vacuumDemo') || (import.meta.env.DEV && !cameraAccess.available),
+  }) : null;
   const panel = createPanel(app, config, store, {
-    // the cameras' line to Home Assistant: the page's own on the HA edition, Swift's token in the apps
-    cameraAccess: createCameraAccess({ ha: haReady }),
+    cameraAccess, vacuum,
     onFocus: (target) => world?.focus(target),
     onMenu: (anchor, reason) => {
       if (reason === 'escape') post('close');
@@ -184,24 +252,32 @@ async function boot() {
     },
   });
 
-  try {
-    world = createWorld(panel.canvas, config, store, {
+  world = await createWorldRetrying(() => createWorld(panel.canvas, config, store, {
       lite: liteMode(),
+      alwaysNight: alwaysNight(),
+      vacuum: vacuum?.available ? vacuum : null,
       onHover: panel.showTooltip,
       onPin: panel.placePin,
       onPick(target) {
         if (!target) return;
-        if (['light', 'ac', 'tv', 'gate'].includes(target.kind)) { haptic('light'); panel.show(target); }
+        // the map card has no sheets: lamps (their pin) and rooms only
+        if (EMBED_MAP && !['light', 'room'].includes(target.kind)) return;
+        if (['light', 'ac', 'tv', 'gate', 'vacuum'].includes(target.kind)) { haptic('light'); panel.show(target); }
         else if (target.kind === 'room') panel.pickRoom(target.id);
       },
-    });
-  } catch (error) {
-    fatal('3D view failed to start', error);
-    return;
-  }
+  }));
+  // Leaving the page for good frees the GL context at once (matters inside HA's iframes);
+  // a page kept in the back/forward cache (persisted) must stay alive.
+  window.addEventListener('pagehide', (ev) => { if (!ev.persisted) world?.dispose(); });
 
   panel.attach(world);
+  // read while the model is on screen and the page is visible
+  if (vacuum?.available) vacuum.attach(panel.canvas);
   hideSplash();
+  if (EMBED_MAP) {
+    const room = new URLSearchParams(location.search).get('room');
+    if (room && config.rooms.some((r) => r.id === room)) panel.pickRoom(room);
+  }
 
   if (haReady) {
     // Commands wait for the connection; the states arrive as soon as it is up.
@@ -221,7 +297,7 @@ async function boot() {
   // sits comes from the safe area in style.css (--head-bottom), so the iPad's status bar
   // arriving late or a rotation moving the bar never leaves the panel under it.
   // (the Mac too: its expanded window takes the tablet's layout)
-  if (isTablet || isNative) {
+  {
     const head = app.querySelector('.card .top');
     const setHead = () => head && root.style.setProperty('--head-h', `${Math.round(head.offsetHeight)}px`);
     if (head) new ResizeObserver(setHead).observe(head);
@@ -233,6 +309,7 @@ async function boot() {
   let layout = null;
   let wasWide = innerWidth >= 600;
   function applyLayout() {
+    if (EMBED || EMBED_MAP) return; // the embed lays itself out in CSS: the model and the sheet, split or stacked
     if (!isTouch) {
       // the Mac's window back in the menu bar: the card as it always was
       if (layout) {
@@ -263,13 +340,9 @@ async function boot() {
   window.addEventListener('resize', applyLayout);
   applyLayout();
 
-  // On a phone the header sits lower (status bar) but is closer to the model; with the
-  // stage to itself (beside the controls, or above the fold) nothing covers its foot.
-  function applyInsets() {
-    // the tablet's header is a floating glass bar: the model starts below it
-    if (isTouch) world.setInsets((isTablet ? 86 : 50) + safeAreaTop(), layout?.kind === 'stack' ? 36 : 0);
-    else world.setInsets(...STAGE_INSETS);
-  }
+  // The map lives in its own rounded box (the .stage's --map-* edges in style.css), below the
+  // header and clear of the controls: nothing covers it, so the camera needs no insets.
+  function applyInsets() { world.setInsets(0, 0); }
   applyInsets();
   new ResizeObserver(() => (isTouch ? applyInsets() : world.resize())).observe(panel.canvas);
 
@@ -376,6 +449,11 @@ async function boot() {
           icon: liteMode() ? icon('check', 16, 2.4) : null,
           action: () => { setLiteMode(!liteMode()); world.setLite(liteMode()); },
         },
+{
+          label: 'Sempre noite (sem ciclo dia/noite)',
+          icon: alwaysNight() ? icon('check', 16, 2.4) : null,
+          action: () => { setAlwaysNight(!alwaysNight()); world.setAlwaysNight(alwaysNight()); },
+        },
         // the iOS app: the editor and the connection are native screens
         isPhone ? '-' : null,
         isPhone ? { label: 'Editar casa…', action: () => post('openEditor') } : null,
@@ -412,6 +490,11 @@ async function boot() {
     }
     // Editar: move, resize, hide and tag the cards (kept here, out of the way).
     items.push('-', { label: 'Editar os cartões', icon: icon('edit', 16, 2), action: () => panel.edit() });
+    items.push({
+        label: 'Sempre noite (sem ciclo dia/noite)',
+        icon: alwaysNight() ? icon('check', 16, 2.4) : null,
+        action: () => { setAlwaysNight(!alwaysNight()); world.setAlwaysNight(alwaysNight()); },
+      },);
     if (isNative) {
       items.push(
         { label: 'Organizar o painel…', action: () => panel.organize() },
@@ -462,15 +545,18 @@ async function boot() {
     });
   }
 
-  const opened = window.__HOUSE_BOOT__?.openDevice || new URLSearchParams(location.search).get('device');
+  // the embed always shows a vacuum's sheet: the one named, else the first
+  const opened = window.__HOUSE_BOOT__?.openDevice || new URLSearchParams(location.search).get('device')
+    || (EMBED ? config.vacuums[0]?.id : null);
   if (store.acCfg.has(opened)) panel.openSheet({ kind: 'ac', id: opened });
   else if (store.lightCfg.has(opened)) panel.openSheet({ kind: 'light', id: opened });
   else if (store.tvCfg.has(opened)) panel.openSheet({ kind: 'tv', id: opened });
+  else if (vacuum?.available && config.vacuums.some((v) => v.id === opened)) panel.openSheet({ kind: 'vacuum', id: opened });
 
   if (!isNative) show();
   post('ready', { summary: store.summary() });
   if (isNative) publishWidgets(config, store);
-  window.__house = { store, world, panel, config }; // handy in the dev console
+  window.__house = { store, world, panel, config, vacuum }; // handy in the dev console
 }
 
 // A still of the 3D model for an AI checking its own edit: a second, off-screen world

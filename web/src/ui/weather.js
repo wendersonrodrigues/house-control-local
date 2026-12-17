@@ -5,6 +5,8 @@
 
 import { h } from './dom.js';
 import { icon } from './icons.js';
+import { weatherIcon, iconNameFor } from './weather-icons.js';
+import './weather.css';
 import { watchEntities, whileVisible } from '../ha/live.js';
 
 const SKY = {
@@ -25,7 +27,7 @@ const SKY = {
   'windy-variant': ['Vento e nuvens', 'wind'],
 };
 // warm for the sun, blue for rain, grey for clouds
-const TINT = { sun: '#ffc36b', cloudSun: '#ffd28f', clearNight: '#b9c8ff', cloudMoon: '#b9c8ff', drizzle: '#6fb8ff', rain: '#5aa2ff', storm: '#a99cff' };
+const TINT = { sun: '#ffc36b', hot: '#ff8a3d', cloudSun: '#ffd28f', moon: '#b9c8ff', cloudMoon: '#b9c8ff', drizzle: '#6fb8ff', rain: '#5aa2ff', storm: '#a99cff' };
 
 const DAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const round = (n) => (typeof n === 'number' ? Math.round(n) : null);
@@ -37,23 +39,22 @@ export function createWeather({ access, entity = null, night = () => false }) {
   const sky = h('div.wx-sky');
   const facts = h('div.wx-facts');
   const days = h('div.wx-days');
+  const pill = h('div.wx-pill');
   // the panel shows it on the start page only (hidden elsewhere, it is not read)
   const el = h('div.weather.loading',
     h('div.wx-now', glyph, h('div.wx-text', temp, sky, facts)),
-    days);
+    days, pill);
 
   let shownIcon = '';
-  function iconFor(cond) {
-    const name = SKY[cond]?.[1] || 'cloud';
-    return name === 'cloudSun' && night() ? 'cloudMoon' : name;
-  }
+  const iconFor = (cond, t) => iconNameFor(cond, night(), t);
   function render(s, forecast) {
     const off = !s || ['unavailable', 'unknown'].includes(s.state);
     el.classList.toggle('loading', off);
     if (off) { sky.textContent = s ? 'Previsão indisponível' : ''; return; }
     const a = s.attributes || {};
-    const name = iconFor(s.state);
-    if (name !== shownIcon) { glyph.replaceChildren(icon(name, 30, 1.7)); shownIcon = name; }
+    const name = iconFor(s.state, a.temperature);
+    if (name !== shownIcon) { glyph.replaceChildren(weatherIcon(name, 64)); shownIcon = name; }
+    pill.replaceChildren(weatherIcon(name, 26), h('b', `${round(a.temperature) ?? '–'}°`));
     el.style.setProperty('--wx', TINT[name] || '#a1c3e1');
     temp.replaceChildren(String(round(a.temperature) ?? '–'), h('span', a.temperature_unit || '°C'));
     sky.textContent = SKY[s.state]?.[0] || s.state;
@@ -71,7 +72,7 @@ export function createWeather({ access, entity = null, night = () => false }) {
       const rain = round(f.precipitation_probability);
       return h('div.wx-day',
         h('div.wx-day-name', d.toDateString() === today ? 'Hoje' : DAYS[d.getDay()]),
-        icon(SKY[f.condition]?.[1] || 'cloud', 18, 1.8),
+        weatherIcon(iconNameFor(f.condition, false, f.temperature), 28),
         h('div.wx-day-temp', h('b', `${round(f.temperature) ?? '–'}°`), f.templow != null ? h('span', `${round(f.templow)}°`) : null),
         rain ? h('div.wx-day-rain', `${rain}%`) : null);
     }));
@@ -102,5 +103,10 @@ export function createWeather({ access, entity = null, night = () => false }) {
       { onError: () => {} });
     return () => { stopForecast?.then((off) => off(), () => {}); stop(); };
   });
-  return { el, refresh() { render(current, forecast); } };
+  return {
+    el,
+    refresh() { render(current, forecast); },
+    /** compact: a small pill with the temperature of now only */
+    setCompact(on) { el.classList.toggle('compact', Boolean(on)); },
+  };
 }

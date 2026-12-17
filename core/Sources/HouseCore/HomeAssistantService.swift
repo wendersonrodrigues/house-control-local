@@ -73,6 +73,25 @@ public final class HomeAssistantService: DeviceService {
         return ["urls": urls, "url": urls.first ?? config.url, "token": config.token]
     }
 
+    /// A GET on Home Assistant's REST API for the page (`ha.api`), which cannot do it itself
+    /// from the app's own URL scheme (CORS). Not a general proxy: only the vacuum's vector map
+    /// (`xiaomi_vac/map/<entity>`) is allowed, so the page never gets an authenticated GET
+    /// on anything else. Tries the addresses the way every other request does.
+    public func pageGet(_ path: String) async -> Any {
+        let prefix = "xiaomi_vac/map/"
+        let tail = path.dropFirst(prefix.count)
+        let allowed = Set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-")
+        guard path.hasPrefix(prefix), !tail.isEmpty, !tail.contains(".."), tail.allSatisfy({ allowed.contains($0) }) else {
+            return ["error": "Caminho não permitido."]
+        }
+        do {
+            guard let json = try await request("GET", "/api/" + path) else { return ["error": "O Home Assistant não devolveu o mapa."] }
+            return json
+        } catch {
+            return ["error": error.localizedDescription]
+        }
+    }
+
     // MARK: - Connecting
 
     /// Checks the address and the token, then keeps them. `external` is optional: the address

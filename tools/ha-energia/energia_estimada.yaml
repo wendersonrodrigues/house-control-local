@@ -1,0 +1,1619 @@
+# GERADO por tools/ha-energia/gerar.py: não edite à mão, edite a tabela e gere de novo.
+# Consumo de energia ESTIMADO (nenhum aparelho mede potência): estado ligado/desligado x potência
+# configurada nos input_number energia_w_*. Só recursos nativos do HA.
+# Instalar em /config/packages/energia_estimada.yaml (tools/ha-energia/instalar.sh) e reiniciar o HA.
+
+input_number:
+  energia_w_sala_principal:
+    name: "Sala principal – potência ligada (W)"
+    min: 0
+    max: 200
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:lightbulb
+  energia_w_sala_cortina:
+    name: "Cortina da Sala – potência ligada (W)"
+    min: 0
+    max: 200
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:lightbulb
+  energia_w_sala_de_estar_luz_central_1:
+    name: "Luz central 1 da Sala – potência ligada (W)"
+    min: 0
+    max: 200
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:lightbulb
+  energia_w_sala_de_estar_luz_central_2:
+    name: "Luz central 2 da Sala – potência ligada (W)"
+    min: 0
+    max: 200
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:lightbulb
+  energia_w_sala_de_estar_spots_da_sala:
+    name: "Spots da Sala – potência ligada (W)"
+    min: 0
+    max: 200
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:lightbulb
+  energia_w_sala_de_estar_luz_do_movel:
+    name: "Luz do móvel – potência ligada (W)"
+    min: 0
+    max: 200
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:lightbulb
+  energia_w_cozinha_mesa:
+    name: "Mesa da Cozinha – potência ligada (W)"
+    min: 0
+    max: 200
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:lightbulb
+  energia_w_cozinha_bancada:
+    name: "Bancada da Cozinha – potência ligada (W)"
+    min: 0
+    max: 200
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:lightbulb
+  energia_w_cozinha_spots:
+    name: "Spots da Cozinha – potência ligada (W)"
+    min: 0
+    max: 200
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:lightbulb
+  energia_w_garagem:
+    name: "Garagem – potência ligada (W)"
+    min: 0
+    max: 200
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:lightbulb
+  energia_w_corredor:
+    name: "Corredor – potência ligada (W)"
+    min: 0
+    max: 200
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:lightbulb
+  energia_w_quintal:
+    name: "Quintal – potência ligada (W)"
+    min: 0
+    max: 200
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:lightbulb
+  energia_w_home_office_centro:
+    name: "Centro do Home Office – potência ligada (W)"
+    min: 0
+    max: 200
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:lightbulb
+  energia_w_home_office_spots:
+    name: "Spots do Home Office – potência ligada (W)"
+    min: 0
+    max: 200
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:lightbulb
+  energia_w_home_office_led:
+    name: "LED do Home Office – potência ligada (W)"
+    min: 0
+    max: 200
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:lightbulb
+  energia_w_suite_led:
+    name: "LED da Suíte – potência ligada (W)"
+    min: 0
+    max: 200
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:lightbulb
+  energia_w_suite_centro:
+    name: "Centro da Suíte – potência ligada (W)"
+    min: 0
+    max: 200
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:lightbulb
+  energia_w_circulacao_centro:
+    name: "Centro da Circulação – potência ligada (W)"
+    min: 0
+    max: 200
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:lightbulb
+  energia_w_circulacao_led:
+    name: "LED da Circulação – potência ligada (W)"
+    min: 0
+    max: 200
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:lightbulb
+  energia_w_ar_sala_compressor:
+    name: "Ar da Sala – potência compressor (W)"
+    min: 0
+    max: 3000
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:air-conditioner
+  energia_w_ar_sala_secar:
+    name: "Ar da Sala – potência modo secar (W)"
+    min: 0
+    max: 3000
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:water-percent
+  energia_w_ar_sala_ventilacao:
+    name: "Ar da Sala – potência ventilação (W)"
+    min: 0
+    max: 500
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:fan
+  energia_w_ar_sala_desligado:
+    name: "Ar da Sala – potência desligado (espera) (W)"
+    min: 0
+    max: 50
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:power-sleep
+  energia_w_ar_quarto_compressor:
+    name: "Ar do Quarto – potência compressor (W)"
+    min: 0
+    max: 3000
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:air-conditioner
+  energia_w_ar_quarto_secar:
+    name: "Ar do Quarto – potência modo secar (W)"
+    min: 0
+    max: 3000
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:water-percent
+  energia_w_ar_quarto_ventilacao:
+    name: "Ar do Quarto – potência ventilação (W)"
+    min: 0
+    max: 500
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:fan
+  energia_w_ar_quarto_desligado:
+    name: "Ar do Quarto – potência desligado (espera) (W)"
+    min: 0
+    max: 50
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:power-sleep
+  energia_w_tv_sala:
+    name: "TV da Sala (LG 55) – potência ligado (W)"
+    min: 0
+    max: 500
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:television
+  energia_w_tv_sala_espera:
+    name: "TV da Sala (LG 55) – potência em espera (W)"
+    min: 0
+    max: 50
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:power-sleep
+  energia_w_monitor_home_office:
+    name: "Monitor do Home Office (LG 34) – potência ligado (W)"
+    min: 0
+    max: 500
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:monitor
+  energia_w_monitor_home_office_espera:
+    name: "Monitor do Home Office (LG 34) – potência em espera (W)"
+    min: 0
+    max: 50
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:power-sleep
+  energia_w_apple_tv:
+    name: "Apple TV – potência ligado (W)"
+    min: 0
+    max: 500
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:apple
+  energia_w_apple_tv_espera:
+    name: "Apple TV – potência em espera (W)"
+    min: 0
+    max: 50
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:power-sleep
+  energia_w_alexa_home_office:
+    name: "Alexa do Home Office – potência ligado (W)"
+    min: 0
+    max: 500
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:amazon-alexa
+  energia_w_macbook:
+    name: "MacBook Pro (pelo monitor na entrada Mac) – potência ligado (W)"
+    min: 0
+    max: 500
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:laptop
+  energia_w_macbook_espera:
+    name: "MacBook Pro (pelo monitor na entrada Mac) – potência em espera (W)"
+    min: 0
+    max: 50
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:power-sleep
+  energia_w_aspirador:
+    name: "Robô aspirador X20 Pro – potência carregando (W)"
+    min: 0
+    max: 500
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:battery-charging
+  energia_w_aspirador_lavando:
+    name: "Robô aspirador X20 Pro – potência lavando o pano (W)"
+    min: 0
+    max: 500
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:water
+  energia_w_aspirador_espera:
+    name: "Robô aspirador X20 Pro – potência em espera (W)"
+    min: 0
+    max: 100
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:power-sleep
+  energia_w_servidor_hp:
+    name: "Servidor HP (EliteBook 8440p, HA) – potência constante (W)"
+    min: 0
+    max: 1000
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:server
+  energia_w_servidor_dell:
+    name: "Servidor Dell (Inspiron 5378, Frigate) – potência constante (W)"
+    min: 0
+    max: 1000
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:server-network
+  energia_w_geladeira:
+    name: "Geladeira Electrolux IW43S (389 L) – potência média (W)"
+    min: 0
+    max: 1000
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:fridge
+  energia_w_geladeira_sogro:
+    name: "Geladeira Panasonic NR-BT47 435 L (casa do sogro) – potência média (W)"
+    min: 0
+    max: 1000
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:fridge-outline
+  energia_w_freezer_sogro:
+    name: "Freezer Midea MDRC207 145 L (casa do sogro) – potência média (W)"
+    min: 0
+    max: 1000
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:snowflake
+  energia_w_rede_roteador:
+    name: "Rede (Wi-Fi e switches) – roteador Archer AX72 (W)"
+    min: 0
+    max: 1000
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:router-network
+  energia_w_rede_mesh:
+    name: "Rede (Wi-Fi e switches) – mesh EX511 (W)"
+    min: 0
+    max: 1000
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:router-network
+  energia_w_rede_switch_ls1005g:
+    name: "Rede (Wi-Fi e switches) – switch LS1005G (W)"
+    min: 0
+    max: 1000
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:router-network
+  energia_w_rede_switch_sg108:
+    name: "Rede (Wi-Fi e switches) – switch TL-SG108 (W)"
+    min: 0
+    max: 1000
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:router-network
+  energia_w_cameras_nvr:
+    name: "Câmeras e NVR – NVR Anbiux 8 canais (sem HD) (W)"
+    min: 0
+    max: 1000
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:cctv
+  energia_w_cameras_wifi_duplas:
+    name: "Câmeras e NVR – 3 câmeras Wi-Fi duplas (5 W cada) (W)"
+    min: 0
+    max: 1000
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:cctv
+  energia_w_cameras_wifi_internas:
+    name: "Câmeras e NVR – 2 câmeras Wi-Fi internas (3,5 W cada) (W)"
+    min: 0
+    max: 1000
+    step: 0.5
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:cctv
+  energia_perda_fontes:
+    name: "Perda das fontes de LED (%)"
+    min: 0
+    max: 30
+    step: 1
+    unit_of_measurement: "%"
+    mode: box
+    icon: mdi:power-plug
+  energia_preco_kwh:
+    name: "Energia – preço do kWh (R$)"
+    min: 0
+    max: 10
+    step: 0.01
+    unit_of_measurement: R$/kWh
+    mode: box
+    icon: mdi:currency-brl
+    initial: 0.93
+
+input_boolean:
+  energia_padroes_aplicados:
+    name: "Energia – potências padrão já aplicadas"
+    icon: mdi:check-decagram
+
+automation:
+  - id: energia_aplicar_potencias_padrao
+    alias: "Energia – aplicar potências padrão"
+    description: >-
+      Na primeira vez (ou quando você desliga "potências padrão já aplicadas") grava as potências da
+      tabela nos ajudantes energia_w_*. Depois disso as suas correções ficam guardadas.
+    mode: single
+    triggers:
+      - trigger: homeassistant
+        event: start
+      - trigger: state
+        entity_id: input_boolean.energia_padroes_aplicados
+        to: "off"
+    conditions:
+      - condition: state
+        entity_id: input_boolean.energia_padroes_aplicados
+        state: "off"
+    actions:
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_sala_principal}
+        data: {value: 83.4}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_sala_cortina}
+        data: {value: 19.2}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_sala_de_estar_luz_central_1}
+        data: {value: 24}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_sala_de_estar_luz_central_2}
+        data: {value: 24}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_sala_de_estar_spots_da_sala}
+        data: {value: 21}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_sala_de_estar_luz_do_movel}
+        data: {value: 0}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_cozinha_mesa}
+        data: {value: 48}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_cozinha_bancada}
+        data: {value: 48}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_cozinha_spots}
+        data: {value: 35}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_garagem}
+        data: {value: 24}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_corredor}
+        data: {value: 50}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_quintal}
+        data: {value: 100}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_home_office_centro}
+        data: {value: 24}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_home_office_spots}
+        data: {value: 21}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_home_office_led}
+        data: {value: 48}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_suite_led}
+        data: {value: 48}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_suite_centro}
+        data: {value: 24}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_circulacao_centro}
+        data: {value: 24}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_circulacao_led}
+        data: {value: 30}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_ar_sala_compressor}
+        data: {value: 950}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_ar_sala_secar}
+        data: {value: 550}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_ar_sala_ventilacao}
+        data: {value: 40}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_ar_sala_desligado}
+        data: {value: 1.5}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_ar_quarto_compressor}
+        data: {value: 650}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_ar_quarto_secar}
+        data: {value: 400}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_ar_quarto_ventilacao}
+        data: {value: 35}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_ar_quarto_desligado}
+        data: {value: 1.5}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_tv_sala}
+        data: {value: 110}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_tv_sala_espera}
+        data: {value: 0.5}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_monitor_home_office}
+        data: {value: 45}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_monitor_home_office_espera}
+        data: {value: 0.5}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_apple_tv}
+        data: {value: 4}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_apple_tv_espera}
+        data: {value: 0.3}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_alexa_home_office}
+        data: {value: 5}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_macbook}
+        data: {value: 30}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_macbook_espera}
+        data: {value: 0.5}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_aspirador}
+        data: {value: 24}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_aspirador_lavando}
+        data: {value: 30}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_aspirador_espera}
+        data: {value: 3}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_servidor_hp}
+        data: {value: 16}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_servidor_dell}
+        data: {value: 20}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_geladeira}
+        data: {value: 45}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_geladeira_sogro}
+        data: {value: 70}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_freezer_sogro}
+        data: {value: 39}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_rede_roteador}
+        data: {value: 10}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_rede_mesh}
+        data: {value: 8}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_rede_switch_ls1005g}
+        data: {value: 2}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_rede_switch_sg108}
+        data: {value: 3}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_cameras_nvr}
+        data: {value: 5}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_cameras_wifi_duplas}
+        data: {value: 15}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_w_cameras_wifi_internas}
+        data: {value: 7}
+      - action: input_number.set_value
+        target: {entity_id: input_number.energia_perda_fontes}
+        data: {value: 10}
+      - action: input_boolean.turn_on
+        target: {entity_id: input_boolean.energia_padroes_aplicados}
+
+template:
+  - sensor:
+      - name: "Sala principal – potência estimada"
+        unique_id: energia_potencia_sala_principal
+        default_entity_id: sensor.sala_principal_potencia_estimada
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:lightbulb
+        state: "{{ ((states('input_number.energia_w_sala_principal') | float(0)) * (1 + states('input_number.energia_perda_fontes') | float(0) / 100)) | round(2) if is_state('light.sala_principal', 'on') else 0 }}"
+      - name: "Cortina da Sala – potência estimada"
+        unique_id: energia_potencia_sala_cortina
+        default_entity_id: sensor.sala_cortina_potencia_estimada
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:lightbulb
+        state: "{{ ((states('input_number.energia_w_sala_cortina') | float(0)) * (1 + states('input_number.energia_perda_fontes') | float(0) / 100)) | round(2) if is_state('light.sala_cortina', 'on') else 0 }}"
+      - name: "Luz central 1 da Sala – potência estimada"
+        unique_id: energia_potencia_sala_de_estar_luz_central_1
+        default_entity_id: sensor.sala_de_estar_luz_central_1_potencia_estimada
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:lightbulb
+        state: "{{ states('input_number.energia_w_sala_de_estar_luz_central_1') | float(0) if is_state('light.sala_de_estar_luz_central_1', 'on') else 0 }}"
+      - name: "Luz central 2 da Sala – potência estimada"
+        unique_id: energia_potencia_sala_de_estar_luz_central_2
+        default_entity_id: sensor.sala_de_estar_luz_central_2_potencia_estimada
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:lightbulb
+        state: "{{ states('input_number.energia_w_sala_de_estar_luz_central_2') | float(0) if is_state('light.sala_de_estar_luz_central_2', 'on') else 0 }}"
+      - name: "Spots da Sala – potência estimada"
+        unique_id: energia_potencia_sala_de_estar_spots_da_sala
+        default_entity_id: sensor.sala_de_estar_spots_da_sala_potencia_estimada
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:lightbulb
+        state: "{{ states('input_number.energia_w_sala_de_estar_spots_da_sala') | float(0) if is_state('light.sala_de_estar_spots_da_sala', 'on') else 0 }}"
+      - name: "Luz do móvel – potência estimada"
+        unique_id: energia_potencia_sala_de_estar_luz_do_movel
+        default_entity_id: sensor.sala_de_estar_luz_do_movel_potencia_estimada
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:lightbulb
+        state: "{{ states('input_number.energia_w_sala_de_estar_luz_do_movel') | float(0) if is_state('light.sala_de_estar_luz_do_movel', 'on') else 0 }}"
+      - name: "Mesa da Cozinha – potência estimada"
+        unique_id: energia_potencia_cozinha_mesa
+        default_entity_id: sensor.cozinha_mesa_potencia_estimada
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:lightbulb
+        state: "{{ ((states('input_number.energia_w_cozinha_mesa') | float(0)) * (1 + states('input_number.energia_perda_fontes') | float(0) / 100)) | round(2) if is_state('light.cozinha_mesa', 'on') else 0 }}"
+      - name: "Bancada da Cozinha – potência estimada"
+        unique_id: energia_potencia_cozinha_bancada
+        default_entity_id: sensor.cozinha_bancada_potencia_estimada
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:lightbulb
+        state: "{{ ((states('input_number.energia_w_cozinha_bancada') | float(0)) * (1 + states('input_number.energia_perda_fontes') | float(0) / 100)) | round(2) if is_state('light.cozinha_bancada', 'on') else 0 }}"
+      - name: "Spots da Cozinha – potência estimada"
+        unique_id: energia_potencia_cozinha_spots
+        default_entity_id: sensor.cozinha_spots_potencia_estimada
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:lightbulb
+        state: "{{ states('input_number.energia_w_cozinha_spots') | float(0) if is_state('light.cozinha_spots', 'on') else 0 }}"
+      - name: "Garagem – potência estimada"
+        unique_id: energia_potencia_garagem
+        default_entity_id: sensor.garagem_potencia_estimada
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:lightbulb
+        state: "{{ states('input_number.energia_w_garagem') | float(0) if is_state('light.garagem', 'on') else 0 }}"
+      - name: "Corredor – potência estimada"
+        unique_id: energia_potencia_corredor
+        default_entity_id: sensor.corredor_potencia_estimada
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:lightbulb
+        state: "{{ states('input_number.energia_w_corredor') | float(0) if is_state('light.corredor', 'on') else 0 }}"
+      - name: "Quintal – potência estimada"
+        unique_id: energia_potencia_quintal
+        default_entity_id: sensor.quintal_potencia_estimada
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:lightbulb
+        state: "{{ states('input_number.energia_w_quintal') | float(0) if is_state('light.quintal', 'on') else 0 }}"
+      - name: "Centro do Home Office – potência estimada"
+        unique_id: energia_potencia_home_office_centro
+        default_entity_id: sensor.home_office_centro_potencia_estimada
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:lightbulb
+        state: "{{ states('input_number.energia_w_home_office_centro') | float(0) if is_state('light.home_office_centro', 'on') else 0 }}"
+      - name: "Spots do Home Office – potência estimada"
+        unique_id: energia_potencia_home_office_spots
+        default_entity_id: sensor.home_office_spots_potencia_estimada
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:lightbulb
+        state: "{{ states('input_number.energia_w_home_office_spots') | float(0) if is_state('light.home_office_spots', 'on') else 0 }}"
+      - name: "LED do Home Office – potência estimada"
+        unique_id: energia_potencia_home_office_led
+        default_entity_id: sensor.home_office_led_potencia_estimada
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:lightbulb
+        state: "{{ ((states('input_number.energia_w_home_office_led') | float(0)) * (1 + states('input_number.energia_perda_fontes') | float(0) / 100)) | round(2) if is_state('light.home_office_led', 'on') else 0 }}"
+      - name: "LED da Suíte – potência estimada"
+        unique_id: energia_potencia_suite_led
+        default_entity_id: sensor.suite_led_potencia_estimada
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:lightbulb
+        state: "{{ ((states('input_number.energia_w_suite_led') | float(0)) * (1 + states('input_number.energia_perda_fontes') | float(0) / 100)) | round(2) if is_state('light.suite_led', 'on') else 0 }}"
+      - name: "Centro da Suíte – potência estimada"
+        unique_id: energia_potencia_suite_centro
+        default_entity_id: sensor.suite_centro_potencia_estimada
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:lightbulb
+        state: "{{ states('input_number.energia_w_suite_centro') | float(0) if is_state('light.suite_centro', 'on') else 0 }}"
+      - name: "Centro da Circulação – potência estimada"
+        unique_id: energia_potencia_circulacao_centro
+        default_entity_id: sensor.circulacao_centro_potencia_estimada
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:lightbulb
+        state: "{{ states('input_number.energia_w_circulacao_centro') | float(0) if is_state('light.circulacao_centro', 'on') else 0 }}"
+      - name: "LED da Circulação – potência estimada"
+        unique_id: energia_potencia_circulacao_led
+        default_entity_id: sensor.circulacao_led_potencia_estimada
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:lightbulb
+        state: "{{ ((states('input_number.energia_w_circulacao_led') | float(0)) * (1 + states('input_number.energia_perda_fontes') | float(0) / 100)) | round(2) if is_state('light.circulacao_led', 'on') else 0 }}"
+      - name: "Ar da Sala – potência estimada"
+        unique_id: energia_potencia_ar_sala
+        default_entity_id: sensor.ar_sala_potencia_estimada
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:air-conditioner
+        state: >-
+          {%- set s = states('climate.central_sala') -%}
+          {%- set a = state_attr('climate.central_sala', 'hvac_action') -%}
+          {%- if s in ['unavailable','unknown'] -%}{{ states('input_number.energia_w_ar_sala_desligado') | float(0) }}
+          {%- elif a in ['cooling','heating'] -%}{{ states('input_number.energia_w_ar_sala_compressor') | float(0) }}
+          {%- elif a == 'drying' -%}{{ states('input_number.energia_w_ar_sala_secar') | float(0) }}
+          {%- elif a in ['fan','idle'] -%}{{ states('input_number.energia_w_ar_sala_ventilacao') | float(0) }}
+          {%- elif a == 'off' -%}{{ states('input_number.energia_w_ar_sala_desligado') | float(0) }}
+          {%- elif s in ['cool','heat','auto','heat_cool'] -%}{{ states('input_number.energia_w_ar_sala_compressor') | float(0) }}
+          {%- elif s == 'dry' -%}{{ states('input_number.energia_w_ar_sala_secar') | float(0) }}
+          {%- elif s == 'fan_only' -%}{{ states('input_number.energia_w_ar_sala_ventilacao') | float(0) }}
+          {%- else -%}{{ states('input_number.energia_w_ar_sala_desligado') | float(0) }}
+          {%- endif -%}
+      - name: "Ar do Quarto – potência estimada"
+        unique_id: energia_potencia_ar_quarto
+        default_entity_id: sensor.ar_quarto_potencia_estimada
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:air-conditioner
+        state: >-
+          {%- set s = states('climate.central_quarto') -%}
+          {%- set a = state_attr('climate.central_quarto', 'hvac_action') -%}
+          {%- if s in ['unavailable','unknown'] -%}{{ states('input_number.energia_w_ar_quarto_desligado') | float(0) }}
+          {%- elif a in ['cooling','heating'] -%}{{ states('input_number.energia_w_ar_quarto_compressor') | float(0) }}
+          {%- elif a == 'drying' -%}{{ states('input_number.energia_w_ar_quarto_secar') | float(0) }}
+          {%- elif a in ['fan','idle'] -%}{{ states('input_number.energia_w_ar_quarto_ventilacao') | float(0) }}
+          {%- elif a == 'off' -%}{{ states('input_number.energia_w_ar_quarto_desligado') | float(0) }}
+          {%- elif s in ['cool','heat','auto','heat_cool'] -%}{{ states('input_number.energia_w_ar_quarto_compressor') | float(0) }}
+          {%- elif s == 'dry' -%}{{ states('input_number.energia_w_ar_quarto_secar') | float(0) }}
+          {%- elif s == 'fan_only' -%}{{ states('input_number.energia_w_ar_quarto_ventilacao') | float(0) }}
+          {%- else -%}{{ states('input_number.energia_w_ar_quarto_desligado') | float(0) }}
+          {%- endif -%}
+      - name: "TV da Sala (LG 55) – potência estimada"
+        unique_id: energia_potencia_tv_sala
+        default_entity_id: sensor.tv_sala_potencia_estimada
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:television
+        state: >-
+          {%- set s = states('media_player.tv_lg') -%}
+          {{ states('input_number.energia_w_tv_sala') | float(0) if (s in ['on','playing','paused','idle','buffering']) else states('input_number.energia_w_tv_sala_espera') | float(0) }}
+      - name: "Monitor do Home Office (LG 34) – potência estimada"
+        unique_id: energia_potencia_monitor_home_office
+        default_entity_id: sensor.monitor_home_office_potencia_estimada
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:monitor
+        state: >-
+          {%- set s = states('media_player.home_office_monitor_lg_webos') -%}
+          {{ states('input_number.energia_w_monitor_home_office') | float(0) if (s in ['on','playing','paused','idle','buffering']) else states('input_number.energia_w_monitor_home_office_espera') | float(0) }}
+      - name: "Apple TV – potência estimada"
+        unique_id: energia_potencia_apple_tv
+        default_entity_id: sensor.apple_tv_potencia_estimada
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:apple
+        state: >-
+          {%- set s = states('media_player.apple_tv') -%}
+          {{ states('input_number.energia_w_apple_tv') | float(0) if (s in ['on','playing','paused','idle','buffering']) else states('input_number.energia_w_apple_tv_espera') | float(0) }}
+      - name: "Alexa do Home Office – potência estimada"
+        unique_id: energia_potencia_alexa_home_office
+        default_entity_id: sensor.alexa_home_office_potencia_estimada
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:amazon-alexa
+        state: >-
+          {%- set s = states('media_player.home_office_echo_show_familia') -%}
+          {{ states('input_number.energia_w_alexa_home_office') | float(0) if (s not in ['unavailable','unknown']) else 0 }}
+      - name: "MacBook Pro (pelo monitor na entrada Mac) – potência estimada"
+        unique_id: energia_potencia_macbook
+        default_entity_id: sensor.macbook_potencia_estimada
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:laptop
+        state: >-
+          {%- set s = states('media_player.home_office_monitor_lg_webos') -%}
+          {{ states('input_number.energia_w_macbook') | float(0) if (s in ['on','playing','paused','idle','buffering'] and state_attr('media_player.home_office_monitor_lg_webos', 'source') == 'Mac') else states('input_number.energia_w_macbook_espera') | float(0) }}
+      - name: "Robô aspirador X20 Pro – potência estimada"
+        unique_id: energia_potencia_aspirador
+        default_entity_id: sensor.aspirador_potencia_estimada
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:robot-vacuum
+        state: >-
+          {%- set c = states('sensor.robo_aspirador_charging_status') -%}
+          {%- set e = states('sensor.robo_aspirador_state') -%}
+          {%- if c == 'charging' -%}{{ states('input_number.energia_w_aspirador') | float(0) }}
+          {%- elif e == 'station_cleaning' -%}{{ states('input_number.energia_w_aspirador_lavando') | float(0) }}
+          {%- else -%}{{ states('input_number.energia_w_aspirador_espera') | float(0) }}
+          {%- endif -%}
+      - name: "Servidor HP (EliteBook 8440p, HA) – potência estimada"
+        unique_id: energia_potencia_servidor_hp
+        default_entity_id: sensor.servidor_hp_potencia_estimada
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:server
+        state: "{{ states('input_number.energia_w_servidor_hp') | float(0) }}"
+      - name: "Servidor Dell (Inspiron 5378, Frigate) – potência estimada"
+        unique_id: energia_potencia_servidor_dell
+        default_entity_id: sensor.servidor_dell_potencia_estimada
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:server-network
+        state: "{{ states('input_number.energia_w_servidor_dell') | float(0) }}"
+      - name: "Geladeira Electrolux IW43S (389 L) – potência estimada"
+        unique_id: energia_potencia_geladeira
+        default_entity_id: sensor.geladeira_potencia_estimada
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:fridge
+        state: "{{ states('input_number.energia_w_geladeira') | float(0) }}"
+      - name: "Geladeira Panasonic NR-BT47 435 L (casa do sogro) – potência estimada"
+        unique_id: energia_potencia_geladeira_sogro
+        default_entity_id: sensor.geladeira_sogro_potencia_estimada
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:fridge-outline
+        state: "{{ states('input_number.energia_w_geladeira_sogro') | float(0) }}"
+      - name: "Freezer Midea MDRC207 145 L (casa do sogro) – potência estimada"
+        unique_id: energia_potencia_freezer_sogro
+        default_entity_id: sensor.freezer_sogro_potencia_estimada
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:snowflake
+        state: "{{ states('input_number.energia_w_freezer_sogro') | float(0) }}"
+      - name: "Rede (Wi-Fi e switches) – potência estimada"
+        unique_id: energia_potencia_rede
+        default_entity_id: sensor.rede_potencia_estimada
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:router-network
+        state: "{{ states('input_number.energia_w_rede_roteador') | float(0) + states('input_number.energia_w_rede_mesh') | float(0) + states('input_number.energia_w_rede_switch_ls1005g') | float(0) + states('input_number.energia_w_rede_switch_sg108') | float(0) }}"
+      - name: "Câmeras e NVR – potência estimada"
+        unique_id: energia_potencia_cameras
+        default_entity_id: sensor.cameras_potencia_estimada
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:cctv
+        state: "{{ states('input_number.energia_w_cameras_nvr') | float(0) + states('input_number.energia_w_cameras_wifi_duplas') | float(0) + states('input_number.energia_w_cameras_wifi_internas') | float(0) }}"
+      - name: "Casa – potência estimada"
+        unique_id: energia_potencia_casa
+        default_entity_id: sensor.casa_potencia_estimada
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:flash
+        state: >-
+          {{ (states('sensor.sala_principal_potencia_estimada') | float(0)
+            + states('sensor.sala_cortina_potencia_estimada') | float(0)
+            + states('sensor.sala_de_estar_luz_central_1_potencia_estimada') | float(0)
+            + states('sensor.sala_de_estar_luz_central_2_potencia_estimada') | float(0)
+            + states('sensor.sala_de_estar_spots_da_sala_potencia_estimada') | float(0)
+            + states('sensor.sala_de_estar_luz_do_movel_potencia_estimada') | float(0)
+            + states('sensor.cozinha_mesa_potencia_estimada') | float(0)
+            + states('sensor.cozinha_bancada_potencia_estimada') | float(0)
+            + states('sensor.cozinha_spots_potencia_estimada') | float(0)
+            + states('sensor.garagem_potencia_estimada') | float(0)
+            + states('sensor.corredor_potencia_estimada') | float(0)
+            + states('sensor.quintal_potencia_estimada') | float(0)
+            + states('sensor.home_office_centro_potencia_estimada') | float(0)
+            + states('sensor.home_office_spots_potencia_estimada') | float(0)
+            + states('sensor.home_office_led_potencia_estimada') | float(0)
+            + states('sensor.suite_led_potencia_estimada') | float(0)
+            + states('sensor.suite_centro_potencia_estimada') | float(0)
+            + states('sensor.circulacao_centro_potencia_estimada') | float(0)
+            + states('sensor.circulacao_led_potencia_estimada') | float(0)
+            + states('sensor.ar_sala_potencia_estimada') | float(0)
+            + states('sensor.ar_quarto_potencia_estimada') | float(0)
+            + states('sensor.tv_sala_potencia_estimada') | float(0)
+            + states('sensor.monitor_home_office_potencia_estimada') | float(0)
+            + states('sensor.apple_tv_potencia_estimada') | float(0)
+            + states('sensor.alexa_home_office_potencia_estimada') | float(0)
+            + states('sensor.macbook_potencia_estimada') | float(0)
+            + states('sensor.aspirador_potencia_estimada') | float(0)
+            + states('sensor.servidor_hp_potencia_estimada') | float(0)
+            + states('sensor.servidor_dell_potencia_estimada') | float(0)
+            + states('sensor.geladeira_potencia_estimada') | float(0)
+            + states('sensor.geladeira_sogro_potencia_estimada') | float(0)
+            + states('sensor.freezer_sogro_potencia_estimada') | float(0)
+            + states('sensor.rede_potencia_estimada') | float(0)
+            + states('sensor.cameras_potencia_estimada') | float(0)) | round(1) }}
+      - name: "Casa – custo estimado hoje"
+        unique_id: energia_custo_casa_hoje
+        default_entity_id: sensor.casa_custo_estimado_hoje
+        unit_of_measurement: BRL
+        device_class: monetary
+        icon: mdi:currency-brl
+        state: >-
+          {{ (states('sensor.casa_energia_estimada_hoje') | float(0)
+             * states('input_number.energia_preco_kwh') | float(0)) | round(2) }}
+      - name: "Casa – custo estimado no mês"
+        unique_id: energia_custo_casa_mes
+        default_entity_id: sensor.casa_custo_estimado_mes
+        unit_of_measurement: BRL
+        device_class: monetary
+        icon: mdi:currency-brl
+        state: >-
+          {{ (states('sensor.casa_energia_estimada_mes') | float(0)
+             * states('input_number.energia_preco_kwh') | float(0)) | round(2) }}
+      - name: "Casa – custo médio por dia"
+        unique_id: energia_casa_custo_medio_diario
+        default_entity_id: sensor.casa_custo_medio_diario
+        unit_of_measurement: BRL
+        device_class: monetary
+        icon: mdi:currency-brl
+        state: >-
+          {%- set ini = state_attr('sensor.casa_energia_estimada_mes', 'last_reset') -%}
+          {%- set t = as_datetime(ini) if ini else none -%}
+          {%- set t = t if t else today_at('00:00').replace(day=1) -%}
+          {%- set dias = [(now() - t).total_seconds() / 86400, 1 / 24] | max -%}
+          {{ ((states('sensor.casa_custo_estimado_mes') | float(0) / dias)) | round(2) }}
+      - name: "Casa – custo projetado do mês"
+        unique_id: energia_casa_custo_projetado_mes
+        default_entity_id: sensor.casa_custo_projetado_mes
+        unit_of_measurement: BRL
+        device_class: monetary
+        icon: mdi:calendar-month
+        state: >-
+          {%- set ini = state_attr('sensor.casa_energia_estimada_mes', 'last_reset') -%}
+          {%- set t = as_datetime(ini) if ini else none -%}
+          {%- set t = t if t else today_at('00:00').replace(day=1) -%}
+          {%- set dias = [(now() - t).total_seconds() / 86400, 1 / 24] | max -%}
+          {%- set dmes = ((today_at('00:00').replace(day=28) + timedelta(days=4)).replace(day=1)
+                          - today_at('00:00').replace(day=1)).days -%}
+          {{ ((states('sensor.casa_custo_estimado_mes') | float(0) / dias) * dmes) | round(2) }}
+      - name: "Casa – energia média por dia"
+        unique_id: energia_casa_energia_media_diaria
+        default_entity_id: sensor.casa_energia_media_diaria
+        unit_of_measurement: kWh
+        icon: mdi:flash-triangle
+        state: >-
+          {%- set ini = state_attr('sensor.casa_energia_estimada_mes', 'last_reset') -%}
+          {%- set t = as_datetime(ini) if ini else none -%}
+          {%- set t = t if t else today_at('00:00').replace(day=1) -%}
+          {%- set dias = [(now() - t).total_seconds() / 86400, 1 / 24] | max -%}
+          {{ ((states('sensor.casa_energia_estimada_mes') | float(0) / dias)) | round(2) }}
+      - name: "Casa – energia projetada do mês"
+        unique_id: energia_casa_energia_projetada_mes
+        default_entity_id: sensor.casa_energia_projetada_mes
+        unit_of_measurement: kWh
+        icon: mdi:calendar-month
+        state: >-
+          {%- set ini = state_attr('sensor.casa_energia_estimada_mes', 'last_reset') -%}
+          {%- set t = as_datetime(ini) if ini else none -%}
+          {%- set t = t if t else today_at('00:00').replace(day=1) -%}
+          {%- set dias = [(now() - t).total_seconds() / 86400, 1 / 24] | max -%}
+          {%- set dmes = ((today_at('00:00').replace(day=28) + timedelta(days=4)).replace(day=1)
+                          - today_at('00:00').replace(day=1)).days -%}
+          {{ ((states('sensor.casa_energia_estimada_mes') | float(0) / dias) * dmes) | round(2) }}
+
+sensor:
+  - platform: integration
+    name: "sala_principal energia estimada"
+    unique_id: energia_kwh_sala_principal
+    source: sensor.sala_principal_potencia_estimada
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval: {minutes: 5}
+  - platform: integration
+    name: "sala_cortina energia estimada"
+    unique_id: energia_kwh_sala_cortina
+    source: sensor.sala_cortina_potencia_estimada
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval: {minutes: 5}
+  - platform: integration
+    name: "sala_de_estar_luz_central_1 energia estimada"
+    unique_id: energia_kwh_sala_de_estar_luz_central_1
+    source: sensor.sala_de_estar_luz_central_1_potencia_estimada
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval: {minutes: 5}
+  - platform: integration
+    name: "sala_de_estar_luz_central_2 energia estimada"
+    unique_id: energia_kwh_sala_de_estar_luz_central_2
+    source: sensor.sala_de_estar_luz_central_2_potencia_estimada
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval: {minutes: 5}
+  - platform: integration
+    name: "sala_de_estar_spots_da_sala energia estimada"
+    unique_id: energia_kwh_sala_de_estar_spots_da_sala
+    source: sensor.sala_de_estar_spots_da_sala_potencia_estimada
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval: {minutes: 5}
+  - platform: integration
+    name: "sala_de_estar_luz_do_movel energia estimada"
+    unique_id: energia_kwh_sala_de_estar_luz_do_movel
+    source: sensor.sala_de_estar_luz_do_movel_potencia_estimada
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval: {minutes: 5}
+  - platform: integration
+    name: "cozinha_mesa energia estimada"
+    unique_id: energia_kwh_cozinha_mesa
+    source: sensor.cozinha_mesa_potencia_estimada
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval: {minutes: 5}
+  - platform: integration
+    name: "cozinha_bancada energia estimada"
+    unique_id: energia_kwh_cozinha_bancada
+    source: sensor.cozinha_bancada_potencia_estimada
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval: {minutes: 5}
+  - platform: integration
+    name: "cozinha_spots energia estimada"
+    unique_id: energia_kwh_cozinha_spots
+    source: sensor.cozinha_spots_potencia_estimada
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval: {minutes: 5}
+  - platform: integration
+    name: "garagem energia estimada"
+    unique_id: energia_kwh_garagem
+    source: sensor.garagem_potencia_estimada
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval: {minutes: 5}
+  - platform: integration
+    name: "corredor energia estimada"
+    unique_id: energia_kwh_corredor
+    source: sensor.corredor_potencia_estimada
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval: {minutes: 5}
+  - platform: integration
+    name: "quintal energia estimada"
+    unique_id: energia_kwh_quintal
+    source: sensor.quintal_potencia_estimada
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval: {minutes: 5}
+  - platform: integration
+    name: "home_office_centro energia estimada"
+    unique_id: energia_kwh_home_office_centro
+    source: sensor.home_office_centro_potencia_estimada
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval: {minutes: 5}
+  - platform: integration
+    name: "home_office_spots energia estimada"
+    unique_id: energia_kwh_home_office_spots
+    source: sensor.home_office_spots_potencia_estimada
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval: {minutes: 5}
+  - platform: integration
+    name: "home_office_led energia estimada"
+    unique_id: energia_kwh_home_office_led
+    source: sensor.home_office_led_potencia_estimada
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval: {minutes: 5}
+  - platform: integration
+    name: "suite_led energia estimada"
+    unique_id: energia_kwh_suite_led
+    source: sensor.suite_led_potencia_estimada
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval: {minutes: 5}
+  - platform: integration
+    name: "suite_centro energia estimada"
+    unique_id: energia_kwh_suite_centro
+    source: sensor.suite_centro_potencia_estimada
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval: {minutes: 5}
+  - platform: integration
+    name: "circulacao_centro energia estimada"
+    unique_id: energia_kwh_circulacao_centro
+    source: sensor.circulacao_centro_potencia_estimada
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval: {minutes: 5}
+  - platform: integration
+    name: "circulacao_led energia estimada"
+    unique_id: energia_kwh_circulacao_led
+    source: sensor.circulacao_led_potencia_estimada
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval: {minutes: 5}
+  - platform: integration
+    name: "ar_sala energia estimada"
+    unique_id: energia_kwh_ar_sala
+    source: sensor.ar_sala_potencia_estimada
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval: {minutes: 5}
+  - platform: integration
+    name: "ar_quarto energia estimada"
+    unique_id: energia_kwh_ar_quarto
+    source: sensor.ar_quarto_potencia_estimada
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval: {minutes: 5}
+  - platform: integration
+    name: "tv_sala energia estimada"
+    unique_id: energia_kwh_tv_sala
+    source: sensor.tv_sala_potencia_estimada
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval: {minutes: 5}
+  - platform: integration
+    name: "monitor_home_office energia estimada"
+    unique_id: energia_kwh_monitor_home_office
+    source: sensor.monitor_home_office_potencia_estimada
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval: {minutes: 5}
+  - platform: integration
+    name: "apple_tv energia estimada"
+    unique_id: energia_kwh_apple_tv
+    source: sensor.apple_tv_potencia_estimada
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval: {minutes: 5}
+  - platform: integration
+    name: "alexa_home_office energia estimada"
+    unique_id: energia_kwh_alexa_home_office
+    source: sensor.alexa_home_office_potencia_estimada
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval: {minutes: 5}
+  - platform: integration
+    name: "macbook energia estimada"
+    unique_id: energia_kwh_macbook
+    source: sensor.macbook_potencia_estimada
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval: {minutes: 5}
+  - platform: integration
+    name: "aspirador energia estimada"
+    unique_id: energia_kwh_aspirador
+    source: sensor.aspirador_potencia_estimada
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval: {minutes: 5}
+  - platform: integration
+    name: "servidor_hp energia estimada"
+    unique_id: energia_kwh_servidor_hp
+    source: sensor.servidor_hp_potencia_estimada
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval: {minutes: 5}
+  - platform: integration
+    name: "servidor_dell energia estimada"
+    unique_id: energia_kwh_servidor_dell
+    source: sensor.servidor_dell_potencia_estimada
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval: {minutes: 5}
+  - platform: integration
+    name: "geladeira energia estimada"
+    unique_id: energia_kwh_geladeira
+    source: sensor.geladeira_potencia_estimada
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval: {minutes: 5}
+  - platform: integration
+    name: "geladeira_sogro energia estimada"
+    unique_id: energia_kwh_geladeira_sogro
+    source: sensor.geladeira_sogro_potencia_estimada
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval: {minutes: 5}
+  - platform: integration
+    name: "freezer_sogro energia estimada"
+    unique_id: energia_kwh_freezer_sogro
+    source: sensor.freezer_sogro_potencia_estimada
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval: {minutes: 5}
+  - platform: integration
+    name: "rede energia estimada"
+    unique_id: energia_kwh_rede
+    source: sensor.rede_potencia_estimada
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval: {minutes: 5}
+  - platform: integration
+    name: "cameras energia estimada"
+    unique_id: energia_kwh_cameras
+    source: sensor.cameras_potencia_estimada
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval: {minutes: 5}
+  - platform: integration
+    name: "casa energia estimada"
+    unique_id: energia_kwh_casa
+    source: sensor.casa_potencia_estimada
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval: {minutes: 5}
+
+utility_meter:
+  casa_energia_estimada_hoje:
+    source: sensor.casa_energia_estimada
+    cycle: daily
+    unique_id: energia_medidor_casa_hoje
+  casa_energia_estimada_mes:
+    source: sensor.casa_energia_estimada
+    cycle: monthly
+    unique_id: energia_medidor_casa_mes
+  sala_principal_energia_estimada_mes:
+    source: sensor.sala_principal_energia_estimada
+    cycle: monthly
+    unique_id: energia_medidor_sala_principal_mes
+  sala_cortina_energia_estimada_mes:
+    source: sensor.sala_cortina_energia_estimada
+    cycle: monthly
+    unique_id: energia_medidor_sala_cortina_mes
+  sala_de_estar_luz_central_1_energia_estimada_mes:
+    source: sensor.sala_de_estar_luz_central_1_energia_estimada
+    cycle: monthly
+    unique_id: energia_medidor_sala_de_estar_luz_central_1_mes
+  sala_de_estar_luz_central_2_energia_estimada_mes:
+    source: sensor.sala_de_estar_luz_central_2_energia_estimada
+    cycle: monthly
+    unique_id: energia_medidor_sala_de_estar_luz_central_2_mes
+  sala_de_estar_spots_da_sala_energia_estimada_mes:
+    source: sensor.sala_de_estar_spots_da_sala_energia_estimada
+    cycle: monthly
+    unique_id: energia_medidor_sala_de_estar_spots_da_sala_mes
+  sala_de_estar_luz_do_movel_energia_estimada_mes:
+    source: sensor.sala_de_estar_luz_do_movel_energia_estimada
+    cycle: monthly
+    unique_id: energia_medidor_sala_de_estar_luz_do_movel_mes
+  cozinha_mesa_energia_estimada_mes:
+    source: sensor.cozinha_mesa_energia_estimada
+    cycle: monthly
+    unique_id: energia_medidor_cozinha_mesa_mes
+  cozinha_bancada_energia_estimada_mes:
+    source: sensor.cozinha_bancada_energia_estimada
+    cycle: monthly
+    unique_id: energia_medidor_cozinha_bancada_mes
+  cozinha_spots_energia_estimada_mes:
+    source: sensor.cozinha_spots_energia_estimada
+    cycle: monthly
+    unique_id: energia_medidor_cozinha_spots_mes
+  garagem_energia_estimada_mes:
+    source: sensor.garagem_energia_estimada
+    cycle: monthly
+    unique_id: energia_medidor_garagem_mes
+  corredor_energia_estimada_mes:
+    source: sensor.corredor_energia_estimada
+    cycle: monthly
+    unique_id: energia_medidor_corredor_mes
+  quintal_energia_estimada_mes:
+    source: sensor.quintal_energia_estimada
+    cycle: monthly
+    unique_id: energia_medidor_quintal_mes
+  home_office_centro_energia_estimada_mes:
+    source: sensor.home_office_centro_energia_estimada
+    cycle: monthly
+    unique_id: energia_medidor_home_office_centro_mes
+  home_office_spots_energia_estimada_mes:
+    source: sensor.home_office_spots_energia_estimada
+    cycle: monthly
+    unique_id: energia_medidor_home_office_spots_mes
+  home_office_led_energia_estimada_mes:
+    source: sensor.home_office_led_energia_estimada
+    cycle: monthly
+    unique_id: energia_medidor_home_office_led_mes
+  suite_led_energia_estimada_mes:
+    source: sensor.suite_led_energia_estimada
+    cycle: monthly
+    unique_id: energia_medidor_suite_led_mes
+  suite_centro_energia_estimada_mes:
+    source: sensor.suite_centro_energia_estimada
+    cycle: monthly
+    unique_id: energia_medidor_suite_centro_mes
+  circulacao_centro_energia_estimada_mes:
+    source: sensor.circulacao_centro_energia_estimada
+    cycle: monthly
+    unique_id: energia_medidor_circulacao_centro_mes
+  circulacao_led_energia_estimada_mes:
+    source: sensor.circulacao_led_energia_estimada
+    cycle: monthly
+    unique_id: energia_medidor_circulacao_led_mes
+  ar_sala_energia_estimada_mes:
+    source: sensor.ar_sala_energia_estimada
+    cycle: monthly
+    unique_id: energia_medidor_ar_sala_mes
+  ar_quarto_energia_estimada_mes:
+    source: sensor.ar_quarto_energia_estimada
+    cycle: monthly
+    unique_id: energia_medidor_ar_quarto_mes
+  tv_sala_energia_estimada_mes:
+    source: sensor.tv_sala_energia_estimada
+    cycle: monthly
+    unique_id: energia_medidor_tv_sala_mes
+  monitor_home_office_energia_estimada_mes:
+    source: sensor.monitor_home_office_energia_estimada
+    cycle: monthly
+    unique_id: energia_medidor_monitor_home_office_mes
+  apple_tv_energia_estimada_mes:
+    source: sensor.apple_tv_energia_estimada
+    cycle: monthly
+    unique_id: energia_medidor_apple_tv_mes
+  alexa_home_office_energia_estimada_mes:
+    source: sensor.alexa_home_office_energia_estimada
+    cycle: monthly
+    unique_id: energia_medidor_alexa_home_office_mes
+  macbook_energia_estimada_mes:
+    source: sensor.macbook_energia_estimada
+    cycle: monthly
+    unique_id: energia_medidor_macbook_mes
+  aspirador_energia_estimada_mes:
+    source: sensor.aspirador_energia_estimada
+    cycle: monthly
+    unique_id: energia_medidor_aspirador_mes
+  servidor_hp_energia_estimada_mes:
+    source: sensor.servidor_hp_energia_estimada
+    cycle: monthly
+    unique_id: energia_medidor_servidor_hp_mes
+  servidor_dell_energia_estimada_mes:
+    source: sensor.servidor_dell_energia_estimada
+    cycle: monthly
+    unique_id: energia_medidor_servidor_dell_mes
+  geladeira_energia_estimada_mes:
+    source: sensor.geladeira_energia_estimada
+    cycle: monthly
+    unique_id: energia_medidor_geladeira_mes
+  geladeira_sogro_energia_estimada_mes:
+    source: sensor.geladeira_sogro_energia_estimada
+    cycle: monthly
+    unique_id: energia_medidor_geladeira_sogro_mes
+  freezer_sogro_energia_estimada_mes:
+    source: sensor.freezer_sogro_energia_estimada
+    cycle: monthly
+    unique_id: energia_medidor_freezer_sogro_mes
+  rede_energia_estimada_mes:
+    source: sensor.rede_energia_estimada
+    cycle: monthly
+    unique_id: energia_medidor_rede_mes
+  cameras_energia_estimada_mes:
+    source: sensor.cameras_energia_estimada
+    cycle: monthly
+    unique_id: energia_medidor_cameras_mes
+
+homeassistant:
+  customize:
+    sensor.sala_principal_energia_estimada:
+      friendly_name: "Sala principal – energia estimada"
+    sensor.sala_cortina_energia_estimada:
+      friendly_name: "Cortina da Sala – energia estimada"
+    sensor.sala_de_estar_luz_central_1_energia_estimada:
+      friendly_name: "Luz central 1 da Sala – energia estimada"
+    sensor.sala_de_estar_luz_central_2_energia_estimada:
+      friendly_name: "Luz central 2 da Sala – energia estimada"
+    sensor.sala_de_estar_spots_da_sala_energia_estimada:
+      friendly_name: "Spots da Sala – energia estimada"
+    sensor.sala_de_estar_luz_do_movel_energia_estimada:
+      friendly_name: "Luz do móvel – energia estimada"
+    sensor.cozinha_mesa_energia_estimada:
+      friendly_name: "Mesa da Cozinha – energia estimada"
+    sensor.cozinha_bancada_energia_estimada:
+      friendly_name: "Bancada da Cozinha – energia estimada"
+    sensor.cozinha_spots_energia_estimada:
+      friendly_name: "Spots da Cozinha – energia estimada"
+    sensor.garagem_energia_estimada:
+      friendly_name: "Garagem – energia estimada"
+    sensor.corredor_energia_estimada:
+      friendly_name: "Corredor – energia estimada"
+    sensor.quintal_energia_estimada:
+      friendly_name: "Quintal – energia estimada"
+    sensor.home_office_centro_energia_estimada:
+      friendly_name: "Centro do Home Office – energia estimada"
+    sensor.home_office_spots_energia_estimada:
+      friendly_name: "Spots do Home Office – energia estimada"
+    sensor.home_office_led_energia_estimada:
+      friendly_name: "LED do Home Office – energia estimada"
+    sensor.suite_led_energia_estimada:
+      friendly_name: "LED da Suíte – energia estimada"
+    sensor.suite_centro_energia_estimada:
+      friendly_name: "Centro da Suíte – energia estimada"
+    sensor.circulacao_centro_energia_estimada:
+      friendly_name: "Centro da Circulação – energia estimada"
+    sensor.circulacao_led_energia_estimada:
+      friendly_name: "LED da Circulação – energia estimada"
+    sensor.ar_sala_energia_estimada:
+      friendly_name: "Ar da Sala – energia estimada"
+    sensor.ar_quarto_energia_estimada:
+      friendly_name: "Ar do Quarto – energia estimada"
+    sensor.tv_sala_energia_estimada:
+      friendly_name: "TV da Sala (LG 55) – energia estimada"
+    sensor.monitor_home_office_energia_estimada:
+      friendly_name: "Monitor do Home Office (LG 34) – energia estimada"
+    sensor.apple_tv_energia_estimada:
+      friendly_name: "Apple TV – energia estimada"
+    sensor.alexa_home_office_energia_estimada:
+      friendly_name: "Alexa do Home Office – energia estimada"
+    sensor.macbook_energia_estimada:
+      friendly_name: "MacBook Pro (pelo monitor na entrada Mac) – energia estimada"
+    sensor.aspirador_energia_estimada:
+      friendly_name: "Robô aspirador X20 Pro – energia estimada"
+    sensor.servidor_hp_energia_estimada:
+      friendly_name: "Servidor HP (EliteBook 8440p, HA) – energia estimada"
+    sensor.servidor_dell_energia_estimada:
+      friendly_name: "Servidor Dell (Inspiron 5378, Frigate) – energia estimada"
+    sensor.geladeira_energia_estimada:
+      friendly_name: "Geladeira Electrolux IW43S (389 L) – energia estimada"
+    sensor.geladeira_sogro_energia_estimada:
+      friendly_name: "Geladeira Panasonic NR-BT47 435 L (casa do sogro) – energia estimada"
+    sensor.freezer_sogro_energia_estimada:
+      friendly_name: "Freezer Midea MDRC207 145 L (casa do sogro) – energia estimada"
+    sensor.rede_energia_estimada:
+      friendly_name: "Rede (Wi-Fi e switches) – energia estimada"
+    sensor.cameras_energia_estimada:
+      friendly_name: "Câmeras e NVR – energia estimada"
+    sensor.casa_energia_estimada:
+      friendly_name: "Casa – energia estimada"
+    sensor.casa_energia_estimada_hoje:
+      friendly_name: "Casa – energia estimada hoje"
+    sensor.casa_energia_estimada_mes:
+      friendly_name: "Casa – energia estimada no mês"
+    sensor.sala_principal_energia_estimada_mes:
+      friendly_name: "Sala principal – energia no mês"
+    sensor.sala_cortina_energia_estimada_mes:
+      friendly_name: "Cortina da Sala – energia no mês"
+    sensor.sala_de_estar_luz_central_1_energia_estimada_mes:
+      friendly_name: "Luz central 1 da Sala – energia no mês"
+    sensor.sala_de_estar_luz_central_2_energia_estimada_mes:
+      friendly_name: "Luz central 2 da Sala – energia no mês"
+    sensor.sala_de_estar_spots_da_sala_energia_estimada_mes:
+      friendly_name: "Spots da Sala – energia no mês"
+    sensor.sala_de_estar_luz_do_movel_energia_estimada_mes:
+      friendly_name: "Luz do móvel – energia no mês"
+    sensor.cozinha_mesa_energia_estimada_mes:
+      friendly_name: "Mesa da Cozinha – energia no mês"
+    sensor.cozinha_bancada_energia_estimada_mes:
+      friendly_name: "Bancada da Cozinha – energia no mês"
+    sensor.cozinha_spots_energia_estimada_mes:
+      friendly_name: "Spots da Cozinha – energia no mês"
+    sensor.garagem_energia_estimada_mes:
+      friendly_name: "Garagem – energia no mês"
+    sensor.corredor_energia_estimada_mes:
+      friendly_name: "Corredor – energia no mês"
+    sensor.quintal_energia_estimada_mes:
+      friendly_name: "Quintal – energia no mês"
+    sensor.home_office_centro_energia_estimada_mes:
+      friendly_name: "Centro do Home Office – energia no mês"
+    sensor.home_office_spots_energia_estimada_mes:
+      friendly_name: "Spots do Home Office – energia no mês"
+    sensor.home_office_led_energia_estimada_mes:
+      friendly_name: "LED do Home Office – energia no mês"
+    sensor.suite_led_energia_estimada_mes:
+      friendly_name: "LED da Suíte – energia no mês"
+    sensor.suite_centro_energia_estimada_mes:
+      friendly_name: "Centro da Suíte – energia no mês"
+    sensor.circulacao_centro_energia_estimada_mes:
+      friendly_name: "Centro da Circulação – energia no mês"
+    sensor.circulacao_led_energia_estimada_mes:
+      friendly_name: "LED da Circulação – energia no mês"
+    sensor.ar_sala_energia_estimada_mes:
+      friendly_name: "Ar da Sala – energia no mês"
+    sensor.ar_quarto_energia_estimada_mes:
+      friendly_name: "Ar do Quarto – energia no mês"
+    sensor.tv_sala_energia_estimada_mes:
+      friendly_name: "TV da Sala (LG 55) – energia no mês"
+    sensor.monitor_home_office_energia_estimada_mes:
+      friendly_name: "Monitor do Home Office (LG 34) – energia no mês"
+    sensor.apple_tv_energia_estimada_mes:
+      friendly_name: "Apple TV – energia no mês"
+    sensor.alexa_home_office_energia_estimada_mes:
+      friendly_name: "Alexa do Home Office – energia no mês"
+    sensor.macbook_energia_estimada_mes:
+      friendly_name: "MacBook Pro (pelo monitor na entrada Mac) – energia no mês"
+    sensor.aspirador_energia_estimada_mes:
+      friendly_name: "Robô aspirador X20 Pro – energia no mês"
+    sensor.servidor_hp_energia_estimada_mes:
+      friendly_name: "Servidor HP (EliteBook 8440p, HA) – energia no mês"
+    sensor.servidor_dell_energia_estimada_mes:
+      friendly_name: "Servidor Dell (Inspiron 5378, Frigate) – energia no mês"
+    sensor.geladeira_energia_estimada_mes:
+      friendly_name: "Geladeira Electrolux IW43S (389 L) – energia no mês"
+    sensor.geladeira_sogro_energia_estimada_mes:
+      friendly_name: "Geladeira Panasonic NR-BT47 435 L (casa do sogro) – energia no mês"
+    sensor.freezer_sogro_energia_estimada_mes:
+      friendly_name: "Freezer Midea MDRC207 145 L (casa do sogro) – energia no mês"
+    sensor.rede_energia_estimada_mes:
+      friendly_name: "Rede (Wi-Fi e switches) – energia no mês"
+    sensor.cameras_energia_estimada_mes:
+      friendly_name: "Câmeras e NVR – energia no mês"
+    sensor.casa_custo_medio_diario:
+      friendly_name: "Casa – custo médio por dia"
+    sensor.casa_custo_projetado_mes:
+      friendly_name: "Casa – custo projetado do mês"
+    sensor.casa_energia_media_diaria:
+      friendly_name: "Casa – energia média por dia"
+    sensor.casa_energia_projetada_mes:
+      friendly_name: "Casa – energia projetada do mês"

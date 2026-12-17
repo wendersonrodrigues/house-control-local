@@ -25,6 +25,10 @@ cp "$LAB/homeassistant/configuration.yaml" "$HA/config/"
 rm -rf "$HA/config/custom_components"
 cp -R "$LAB/homeassistant/custom_components" "$HA/config/"
 
+# pacote de energia estimada (gerado por tools/ha-energia/gerar.py)
+mkdir -p "$HA/config/packages"
+cp "$LAB/../ha-energia/energia_estimada.yaml" "$HA/config/packages/"
+
 echo "▸ Starting Home Assistant (log: $HA/hass.log)"
 "$HA/venv/bin/hass" -c "$HA/config" >"$HA/hass.log" 2>&1 &
 HASS=$!

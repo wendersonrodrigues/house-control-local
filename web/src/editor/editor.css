@@ -120,6 +120,16 @@ html.mode-editor, html.mode-editor body { user-select: none; }
 .p-light.sel circle:not(.halo), .p-light.sel rect { stroke: #fff; stroke-width: 0.08; }
 .p-light.sel .halo { fill: rgba(255, 255, 255, 0.2); }
 
+/* The robot vacuum, for reference only: never picked, dragged or saved. */
+.p-vacuum { pointer-events: none; }
+.vac-ref .disc { fill: rgba(47, 140, 255, 0.22); stroke: #2f8cff; stroke-width: 0.05; }
+.vac-ref .ico { color: #2f8cff; stroke: #2f8cff; stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.vac-ref .ico * { vector-effect: none; }
+.vac-ref.unknown { opacity: 0.6; }
+.vac-ref.unknown .disc { stroke-dasharray: 0.12 0.08; }
+.vac-ref .cap { fill: #9cc8ff; font-size: 0.22px; text-anchor: middle; font-weight: 600; paint-order: stroke; stroke: #0a0e1a; stroke-width: 0.05; }
+.vac-ref .cap.sub { font-size: 0.18px; font-weight: 500; opacity: 0.85; }
+.vac-dock rect { fill: rgba(47, 140, 255, 0.35); stroke: #2f8cff; stroke-width: 0.04; }
 .p-handle { fill: #6aa6ff; stroke: #fff; stroke-width: 0.05; cursor: nwse-resize; }
 
 /* ---------- right column ---------- */

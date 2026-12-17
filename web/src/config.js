@@ -1,6 +1,8 @@
 // Loads and normalises a floor plan ("home.json"). Everything the 3D scene and the UI
 // know about the apartment comes from this one document, so swapping the file swaps the home.
 
+import { normalizeStation, normalizeSelect } from './vacuum/summary.js';
+
 const LIGHT_TYPES = ['ceiling', 'pendant', 'spots', 'floor', 'table', 'strip', 'flood'];
 const WALLS = ['north', 'south', 'east', 'west'];
 
@@ -208,6 +210,35 @@ export function normalize(raw) {
     return { ...c, name: c.name || c.id, ptz: Boolean(c.ptz) };
   });
 
+  // The robot vacuum (vacuum/live.js, three/vacuum.js): shown in `room` (its tile, the dock's
+  // room), `entity` its vacuum, `mapEntity` the map camera whose attribute has its live position,
+  // `battery` an optional battery sensor. `aliases`: { "robot room name": "plan room id" | [ids] }
+  // pairs the robot's map with the plan by name (calibrate.js); `dockOffset` (metres, may be negative)
+  // moves the dock and the parked robot along `out`; `transform` {a,b,c,d,e,f}
+  // (x' = a·x + b·y + c, z' = d·x + e·y + f) replaces that fit.
+  const vacuums = (raw.vacuums || []).map((v) => {
+    unique(v.id, 'Um aspirador');
+    need(roomIds.has(v.room), `O aspirador "${v.id}" aponta para o cômodo desconhecido "${v.room}"`);
+    need(typeof v.entity === 'string' && v.entity.startsWith('vacuum.'), `O aspirador "${v.id}" precisa de "entity": "vacuum.…"`);
+    const t = v.transform;
+    const transform = t && ['a', 'b', 'c', 'd', 'e', 'f'].every((k) => Number.isFinite(t[k])) ? { a: t.a, b: t.b, c: t.c, d: t.d, e: t.e, f: t.f } : undefined;
+    return {
+      id: v.id, name: v.name || v.id, room: v.room, entity: v.entity,
+      mapEntity: typeof v.mapEntity === 'string' ? v.mapEntity : null,
+      battery: typeof v.battery === 'string' ? v.battery : null,
+      aliases: v.aliases && typeof v.aliases === 'object' ? v.aliases : {}, transform,
+      // metres the dock (and the parked robot) move along the way out of its wall; may be negative
+      dockOffset: Number.isFinite(v.dockOffset) ? v.dockOffset : 0,
+      // the sheet's pickers (select entities) and the consumables (sensors in %), all optional
+      ...Object.fromEntries(['fan', 'water', 'mode', 'sweep', 'route'].map((k) => [k, normalizeSelect(v[k])])),
+      // the dock's buttons (Aspirar pó, Limpar o esfregão, Secar): { empty, wash, washStop, dry, dryStop }
+      station: normalizeStation(v.station),
+      consumables: Array.isArray(v.consumables)
+        ? v.consumables.filter((c) => c && typeof c.entity === 'string').map((c) => ({ entity: c.entity, label: c.label || c.entity, icon: c.icon || null }))
+        : [],
+    };
+  });
+
   const minX = Math.min(...rooms.map((r) => r.x));
   const minZ = Math.min(...rooms.map((r) => r.z));
   const maxX = Math.max(...rooms.map((r) => r.x + r.w));
@@ -235,6 +266,7 @@ export function normalize(raw) {
     shortcuts,
     toggles,
     tvs,
+    vacuums,
     cameras,
     // the weather entity of the start page's card (ui/weather.js); else the first one found
     weather: typeof raw.weather === 'string' ? raw.weather : null,

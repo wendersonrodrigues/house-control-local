@@ -12,7 +12,8 @@ import {
   Cloud, CloudSun, CloudMoon, CloudRain, CloudDrizzle, CloudLightning, CloudSnow, CloudFog, CloudHail, MoonStar,
   Mic, Megaphone, BellOff, Speaker, Umbrella,
   BellRing, Contrast, ScanFace, Hourglass, UserCheck, ZoomIn, ZoomOut, ChevronUp, Play, Video, Dog, Cat, User, Truck,
-  Pause, Volume2, VolumeX, PanelRightOpen, PanelRightClose, MapPin, CalendarClock, Timer, Maximize2, Minimize2,
+  Brush, Filter, Droplet, Route, Pause, Volume2, VolumeX, PanelRightOpen, PanelRightClose, MapPin, CalendarClock, Timer, Maximize2, Minimize2,
+  BatteryFull, BatteryMedium, BatteryLow, BatteryCharging, Battery, Gauge, Waves, Layers2, BrushCleaning, Rabbit, Turtle, Zap, VolumeOff, Blend, DropletOff, ScanLine, CircleStop, Warehouse,
 } from 'lucide';
 
 // A sliding gate on its rail against the post it closes on, shut and slid open (drawn for
@@ -29,6 +30,13 @@ const GateOpen = [
   ['rect', { x: '2.5', y: '5.5', width: '7', height: '12.5', rx: '1' }],
   ['path', { d: 'M2.5 9.75h7' }], ['path', { d: 'M2.5 13.75h7' }],
   ['path', { d: 'M17.5 11.75h-5' }], ['path', { d: 'm14.75 9.25-2.25 2.5 2.25 2.5' }],
+];
+
+// A robot vacuum seen from above: the disc, its LiDAR turret and the bumper arc.
+const RobotVacuum = [
+  ['circle', { cx: '12', cy: '12', r: '9.5' }],
+  ['circle', { cx: '9.5', cy: '12', r: '2.5' }],
+  ['path', { d: 'M16.8 7.4a6.6 6.6 0 0 1 0 9.2' }],
 ];
 
 // Light fixtures, drawn for HomeOs Bar in the same grid and stroke: what each lamp is.
@@ -99,7 +107,7 @@ const ICONS = {
   homeassistant: HouseWifi, phone: Smartphone, radar: Radar, ok: CircleCheck, alert: CircleAlert,
   next: ChevronRight, unlink: Unlink, spinner: LoaderCircle, bridge: Router, bulb: Lightbulb,
   list: List, trash: Trash2, fit: Scan, redo: Redo2, map: MapIcon, opening: DoorClosed, furniture: Armchair,
-  gate: GateClosed, gateOpen: GateOpen, lightsOff: LightbulbOff, outside: Trees, toggle: ToggleRight, automation: Bot,
+  gate: GateClosed, gateOpen: GateOpen, vacuum: RobotVacuum, lightsOff: LightbulbOff, outside: Trees, toggle: ToggleRight, automation: Bot,
   presence: Footprints, eye: Eye, eyeOff: EyeOff, up: ArrowUp, downArrow: ArrowDown,
   edit: Pencil, swap: ArrowLeftRight, layout: LayoutGrid, info: Info, pin: Pin, pinOff: PinOff,
   // the weather (ui/weather.js) and the Alexa
@@ -109,9 +117,14 @@ const ICONS = {
   // the cameras' page (camera/console.js)
   bell: BellRing, contrast: Contrast, face: ScanFace, hourglass: Hourglass, userCheck: UserCheck,
   zoomIn: ZoomIn, zoomOut: ZoomOut, upArrow: ChevronUp, play: Play, video: Video, dog: Dog, cat: Cat, person: User, truck: Truck,
+  brush: Brush, filter: Filter, drop: Droplet, route: Route,
   pause: Pause, sound: Volume2, mute: VolumeX, drawerOpen: PanelRightOpen, drawerClose: PanelRightClose, place: MapPin, date: CalendarClock, timer: Timer,
   // the Mac: the panel opened as a window of its own (ui/panel.js)
   expand: Maximize2, shrink: Minimize2,
+  // the vacuum's sheet (vacuum/summary.js)
+  battery: Battery, batteryFull: BatteryFull, batteryMed: BatteryMedium, batteryLow: BatteryLow, batteryCharging: BatteryCharging,
+  gauge: Gauge, waves: Waves, layers: Layers2, brushClean: BrushCleaning, rabbit: Rabbit, turtle: Turtle, zap: Zap,
+  volumeOff: VolumeOff, blend: Blend, dropOff: DropletOff, scanLine: ScanLine, sun: Sun, circleStop: CircleStop, warehouse: Warehouse,
 };
 
 // Filled glyphs made for HomeOs Bar in Magnific (vector), on their own grid: switch every

@@ -187,12 +187,12 @@
     },
     {
       "pos": [
-        22,
+        22.45,
         0.36
       ],
       "type": "kitchen",
       "upper": true,
-      "width": 3.6
+      "width": 2.7
     },
     {
       "pos": [
@@ -1336,6 +1336,40 @@
         "service": "homeassistant"
       },
       "name": "Aviso de pessoa nas câmeras"
+    }
+  ],
+  "vacuums": [
+    {
+      "id": "aspirador",
+      "name": "Aspirador",
+      "room": "cozinha",
+      "entity": "vacuum.x20_pro",
+      "mapEntity": "camera.x20_pro_mapa",
+      "battery": "sensor.x20_pro_bateria",
+      "fan": "select.x20_pro_velocidade_do_ventilador",
+      "water": "select.x20_pro_nivel_de_agua",
+      "mode": "select.x20_pro_modo_de_limpeza",
+      "sweep": "select.x20_pro_tipo_de_varredura",
+      "route": "select.robo_aspirador_xiaomi_sweep_route",
+      "station": {
+        "empty": "button.robo_aspirador_start_auto_empty",
+        "wash": "button.robo_aspirador_xiaomi_start_mop_wash",
+        "washStop": "button.robo_aspirador_xiaomi_stop_mop_wash",
+        "dry": "button.robo_aspirador_xiaomi_start_dry",
+        "dryStop": "button.robo_aspirador_xiaomi_stop_dry"
+      },
+      "consumables": [
+        { "entity": "sensor.robo_aspirador_main_brush_left", "label": "Escova principal", "icon": "brush" },
+        { "entity": "sensor.robo_aspirador_side_brush_left", "label": "Escova lateral", "icon": "brush" },
+        { "entity": "sensor.robo_aspirador_filter_left", "label": "Filtro", "icon": "filter" },
+        { "entity": "sensor.robo_aspirador_mop_pad_left", "label": "Pano de mopa", "icon": "drop" },
+        { "entity": "sensor.robo_aspirador_detergent_left", "label": "Detergente", "icon": "drop" }
+      ],
+      "aliases": {
+        "Cozinha": "cozinha",
+        "Sala de jantar": "cozinha",
+        "Corredor": ["circulacao", "passagem"]
+      }
     }
   ],
   "tvs": [

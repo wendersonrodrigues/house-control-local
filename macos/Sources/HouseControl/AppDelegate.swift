@@ -415,6 +415,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case "camera.access":
             // The camera box plays live video through Home Assistant with its own socket.
             host.reply(to: message, hub.homeAssistant.cameraAccess ?? ["error": "Conecte o Home Assistant para ver as câmeras."])
+        case "ha.api":
+            // A GET on Home Assistant's REST API for the page (only the vacuum's map is allowed).
+            let path = message["path"] as? String ?? ""
+            Task { @MainActor in host.reply(to: message, await hub.homeAssistant.pageGet(path)) }
         case "widgets":
             if host === panel.host { widgets.publish(message) }
         case "close":

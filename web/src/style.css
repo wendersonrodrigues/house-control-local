@@ -58,7 +58,18 @@ html.native #app { padding: 13px 24px 34px; place-items: stretch; }
 /* ---------- card ---------- */
 
 .card {
-  --stage-h: min(408px, 52%);
+  --stage-h: min(408px, 52%); /* the foot of the map zone, from the card's top; the panel starts here */
+  /* The map box (.stage): a rounded card like the others. Its four edges come from these
+     variables, so the map can later become a widget of another size: change the edges
+     (or --map-radius) in a layout rule and nothing else has to know. The things that sit
+     on the map (.clean-strip, .cam-dock) read the same edges. */
+  --map-inset: 12px;
+  --map-gap: 10px;
+  --map-radius: 22px;
+  --map-top: 68px;                       /* below the header (.top) */
+  --map-left: var(--map-inset);
+  --map-right: var(--map-inset);
+  --map-bottom: calc(100% - var(--stage-h) + var(--map-gap));
   position: relative;
   width: 440px;
   max-width: 100%;
@@ -113,9 +124,17 @@ html.native .card { width: auto; height: auto; box-shadow:
 
 .stage {
   position: absolute;
-  inset: 0 0 auto 0;
-  height: var(--stage-h);
+  top: var(--map-top);
+  right: var(--map-right);
+  bottom: var(--map-bottom);
+  left: var(--map-left);
   z-index: 1;
+  box-sizing: border-box;
+  border-radius: var(--map-radius);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  overflow: hidden;
+  overflow: clip;
 }
 
 .stage canvas {
@@ -123,19 +142,7 @@ html.native .card { width: auto; height: auto; box-shadow:
   height: 100%;
   display: block;
   outline: none;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 80%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 80%, transparent 100%);
   touch-action: none;
-}
-
-/* Keeps the header legible when the camera pushes the lit model up behind it. */
-.stage::after {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 112px;
-  background: linear-gradient(180deg, rgba(10, 14, 26, 0.86) 0%, rgba(10, 14, 26, 0.5) 55%, transparent 100%);
-  pointer-events: none;
 }
 
 .tooltip {
@@ -216,6 +223,8 @@ html.native .card { width: auto; height: auto; box-shadow:
 .home-name { font-size: 16px; font-weight: 650; letter-spacing: -0.01em; }
 .home-sub { margin-top: 1px; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
 .home-sub b { color: var(--text); font-weight: 600; }
+.home > div { min-width: 0; }
+.home-sub-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .live { width: 6px; height: 6px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; }
 
 .round {
@@ -254,7 +263,7 @@ html.native .card { width: auto; height: auto; box-shadow:
 
 .panel, .sheet {
   position: absolute;
-  inset: calc(var(--stage-h) - 34px) 0 0 0;
+  inset: var(--stage-h) 0 0 0;
   z-index: 4;
   display: flex;
   flex-direction: column;
@@ -561,7 +570,7 @@ html.native .card { width: auto; height: auto; box-shadow:
 .sheet { padding: 0 20px 18px; }
 /* The detail sheet is as tall as what it shows; the 3D stage takes the rest. */
 .sheet { inset: auto 0 0 0; max-height: calc(100% - 140px); overflow-y: auto; }
-.card.detail .stage { height: calc(100% - var(--sheet-h, 48%) + 34px); }
+.card.detail { --map-bottom: calc(var(--sheet-h, 48%) + var(--map-gap)); }
 .sheet .options { margin-top: 0; padding-top: 18px; }
 
 /* The gate's sheet. */
@@ -804,6 +813,7 @@ html.ios .card {
   --stage-h: var(--split-start, min(470px, 52%));
   --safe-top: var(--safe-top-preview, env(safe-area-inset-top, 0px));
   --safe-bottom: var(--safe-bottom-preview, env(safe-area-inset-bottom, 0px));
+  --map-top: calc(var(--safe-top) + 4px + var(--head-h, 66px) + 10px); /* below the glass header, whose height main.js measures */
   width: auto;
   height: auto;
   border-radius: 0;
@@ -813,7 +823,6 @@ html.ios .card-clip { border-radius: 0; box-shadow: none; }
 html.ios .notch { display: none; }
 
 html.ios .top { padding: calc(var(--safe-top) + 6px) 18px 0 20px; }
-html.ios .stage::after { height: calc(var(--safe-top) + 96px); }
 html.ios .home-badge { width: 38px; height: 38px; border-radius: 12px; }
 html.ios .home-name { font-size: 18px; }
 html.ios .home-sub { font-size: 13px; }
@@ -888,10 +897,15 @@ html.ios .card {
 html.ios .top { padding-left: max(20px, calc(var(--safe-left) + 8px)); padding-right: max(18px, calc(var(--safe-right) + 8px)); }
 html.ios .panel { container-type: inline-size; }
 
-html.ios.split .stage { inset: 0 auto 0 0; width: var(--split-start); height: auto; }
-html.ios.split .stage canvas {
-  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 90%, transparent 100%);
-  mask-image: linear-gradient(90deg, #000 0%, #000 90%, transparent 100%);
+html.ios .card {
+  --map-left: max(var(--map-inset), var(--safe-left));
+  --map-right: max(var(--map-inset), var(--safe-right));
+}
+/* beside the controls: the map box from the header's foot to the screen's, up to the split */
+html.ios.split .card, html.ios.split .card.detail {
+  --map-top: calc(var(--safe-top) + 4px + var(--head-h, 66px) + 10px);
+  --map-right: calc(100% - var(--split-start) + var(--map-inset));
+  --map-bottom: max(var(--map-inset), var(--safe-bottom));
 }
 html.ios.split .panel, html.ios.split .sheet {
   inset: calc(var(--safe-top) + 64px) 0 0 var(--split-end);
@@ -901,10 +915,6 @@ html.ios.split .sheet { padding-left: 20px; padding-right: max(20px, calc(var(--
 html.ios.split .devices { margin-right: min(-16px, calc(-6px - var(--safe-right))); padding-right: max(16px, calc(var(--safe-right) + 6px)); }
 html.ios.split .panel-toast { left: calc(var(--split-end) + 16px); right: max(16px, var(--safe-right)); }
 
-html.ios.table .stage canvas {
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 92%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 92%, transparent 100%);
-}
 html.ios.table .panel, html.ios.table .sheet { top: calc(var(--split-end) + 12px); }
 
 /* Room for a third column of tiles, and scenes that need not squeeze. */
@@ -939,6 +949,12 @@ html.ios .card.relayout .panel:not(.hidden), html.ios .card.relayout .sheet:not(
 }
 .fatal h1 { margin: 0 0 8px; font-size: 16px; color: var(--text); }
 .fatal code { display: block; margin-top: 12px; padding: 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); color: #ffb4a8; white-space: pre-wrap; font: 12px ui-monospace, 'SF Mono', monospace; }
+
+/* 3D could not start (WebGL refused): sits over the page and goes away when a retry works */
+.fatal-wrap { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(6, 9, 18, 0.72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.fatal-wrap .fatal { padding: 20px; border-radius: 22px; }
+.fatal button { margin-top: 14px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.fatal button:active { background: rgba(255, 255, 255, 0.16); }
 
 .card.booting .stage canvas { opacity: 0; }
 .stage canvas { transition: opacity 500ms ease; }
@@ -1062,7 +1078,6 @@ html.ios .panel.rooms-bottom .rooms .room { min-height: 54px; font-size: 10.5px;
   --tile-on: linear-gradient(110deg, #0c2a86 0%, #1450cc 58%, #1b7fd8 100%);
   --ring: rgba(122, 170, 255, 0.45);
 }
-.stage::after { background: linear-gradient(180deg, rgba(6, 11, 28, 0.86) 0%, rgba(6, 11, 28, 0.5) 55%, transparent 100%); }
 
 /* Every tile, off: navy, a fine blue border, the icon in a ring. */
 .tile { background: var(--tile-off); border-color: rgba(110, 155, 255, 0.16); }
@@ -1150,7 +1165,6 @@ html.ios .bubble { border-radius: 50%; }
   --tile-off: linear-gradient(165deg, #0d1e2f 0%, #07131f 100%);
   --tile-on: radial-gradient(120% 90% at 50% 120%, #0a78c8 0%, #00508d 38%, #0b2741 72%, #0d1e2f 100%);
 }
-.stage::after { background: linear-gradient(180deg, rgba(4, 13, 23, 0.86) 0%, rgba(4, 13, 23, 0.5) 55%, transparent 100%); }
 .scene { background: rgba(145, 204, 255, 0.07); border-color: rgba(145, 204, 255, 0.15); }
 @media (hover: hover) { .scene:hover { background: rgba(145, 204, 255, 0.14); } }
 .room.active { background: rgba(0, 80, 141, 0.45); border-color: rgba(140, 203, 233, 0.35); }
@@ -1594,7 +1608,6 @@ html.tablet .panel.rooms-bottom .rooms > :last-child { margin-right: auto; }
 html.tablet .panel.rooms-bottom .rooms .room { flex: 0 0 auto; min-width: 84px; max-width: 132px; padding: 5px 10px 4px; }
 html.tablet .panel.rooms-bottom { --tabbar: calc(var(--safe-bottom) + 68px); }
 html.tablet .panel.rooms-bottom .devices { padding-bottom: calc(var(--tabbar) + 12px); }
-html.tablet .card:has(.panel.rooms-bottom:not(.hidden)) .stage { bottom: calc(var(--safe-bottom) + 68px); }
 /* the shortcuts' names stay on one line beside the map (narrow buttons): a bit smaller there */
 html.tablet .scene { padding: 0 6px; line-height: 1.15; text-align: center; }
 html.tablet.split .card:not(.map-off) .scene { font-size: 10.5px; letter-spacing: -0.015em; padding: 0 3px; white-space: nowrap; }
@@ -1628,7 +1641,10 @@ html.tablet .card.map-off .scenes > .scene { grid-column: span 2; }
 /* where the tablet's header ends: its inset from the top (the status bar on an iPad) plus its
    height, measured by main.js (--head-h) */
 html.tablet .card { --head-bottom: calc(10px + var(--head-h, 66px)); }
-html.ios.tablet .card { --head-bottom: calc(var(--safe-top) + 4px + var(--head-h, 66px)); }
+html.ios .card { --head-bottom: calc(var(--safe-top) + 4px + var(--head-h, 66px)); }
+/* the map box starts just below the tablet's glass header (the panel does too, beside it) */
+html.tablet .card, html.tablet.split .card, html.tablet.split .card.detail { --map-top: calc(var(--head-bottom, 76px) + 10px); }
+html.tablet.split .card:has(.panel.rooms-bottom:not(.hidden)) { --map-bottom: calc(var(--safe-bottom, 0px) + 68px + var(--map-inset)); }
 
 /* ---------- Confirmação (botão de energia) ---------- */
 .confirm {
@@ -1820,8 +1836,7 @@ html.ios .tile.cam.thin .tile-dot { width: 36px; height: 36px; }
 .card.cam-open .stage canvas { filter: brightness(0.32) saturate(0.6) blur(5px); }
 html.lite .card.cam-open .stage canvas { filter: brightness(0.3); }
 
-.card { --cam-top: calc(var(--head-bottom, 76px) + 8px); }
-html.ios:not(.tablet) .card { --cam-top: calc(var(--safe-top) + 4px + var(--head-h, 66px) + 8px); }
+.card { --cam-top: calc(var(--map-top) + 8px); }
 /* the Mac, a phone, an iPad standing: as wide as the panel (camera/view.js sizes it), and
    the cards start below it while it is open */
 .cam-dock {
@@ -1838,13 +1853,11 @@ html:not(.split) .card.cam-open .panel,
 html:not(.split) .card.cam-open .sheet { top: calc(var(--cam-top) + var(--cam-h, 0px) + 10px); }
 /* the iPad lying down: the model's side, below the header and above the room tabs */
 html.split .cam-dock:not(.inline) {
-  left: max(16px, calc(var(--safe-left) + 8px)); right: auto;
-  width: calc(var(--split-start) - max(16px, calc(var(--safe-left) + 8px)) - 16px);
-  top: calc(var(--head-bottom, 76px) + 14px);
-  bottom: max(16px, var(--safe-bottom));
+  left: calc(var(--map-left) + 8px); right: calc(var(--map-right) + 8px);
+  top: calc(var(--map-top) + 8px);
+  bottom: calc(var(--map-bottom) + 8px);
   align-items: center;
 }
-html.split .card:has(.panel.rooms-bottom:not(.hidden)) .cam-dock:not(.inline) { bottom: calc(var(--safe-bottom) + 68px + 14px); }
 
 .cam-box {
   position: relative;
@@ -2268,3 +2281,271 @@ html.split .card:has(.panel.rooms-bottom:not(.hidden)) .cam-dock:not(.inline) { 
   .cp-drawer .cc-row-sub:last-child { display: none; }
   .cam-clip.drawer .cp-foot .cp-time, .cam-clip.drawer .cp-foot .cp-btn:not(:first-child):not(:last-child) { display: none; }
 }
+
+/* ---------- the robot vacuum: its tile and its sheet ---------- */
+.tile-glyph { flex: none; display: grid; place-items: center; color: var(--muted); transition: color 240ms; }
+.tile.vacuum.on .tile-glyph { color: #bfe3ff; }
+.tile.vacuum.offline { opacity: 0.55; }
+/* the tile as the air's card: the photo, the name and state, two quick buttons */
+.card-scene.vacuum { width: 114%; aspect-ratio: 640 / 478; left: -7%; top: 12%; }
+.tile.card.vacuum { --glow: #2f8cff; container-type: inline-size; }
+.tile.card.vacuum .tile-glyph { display: none; }
+.tile.card.vacuum .vac-sub-bat { display: none; }
+.vac-quick { display: flex; gap: 6px; flex: none; margin-left: auto; }
+.tile.card.vacuum .vac-quick .mini-power {
+  background: rgba(4, 13, 23, 0.6); color: var(--text);
+  box-shadow: inset 0 0 0 1px rgba(145, 204, 255, 0.22);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.tile.card.vacuum .vac-quick .mini-power.active { background: var(--c); color: #06162c; box-shadow: 0 0 18px -4px var(--c); }
+.tile.card.vacuum .vac-quick .mini-power:disabled { opacity: 0.4; pointer-events: none; }
+.tile.card.vacuum .card-note { padding-bottom: 8px; white-space: nowrap; }
+@container (max-width: 210px) { .tile.card.vacuum .note-long { display: none; } }
+/* as a strip (wide, or full: the whole row): no photo, the small glyph, state and battery on
+   one line, the buttons at the end */
+.tile.card.vacuum:is([data-size='wide'], [data-size='full']) { flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; padding: 0 10px 0 13px; }
+.tile.card.vacuum:is([data-size='wide'], [data-size='full']) .card-scene { display: none; }
+.tile.card.vacuum:is([data-size='wide'], [data-size='full']) .tile-glyph { display: grid; }
+.tile.card.vacuum:is([data-size='wide'], [data-size='full']) .card-head { flex: 1; min-width: 0; align-items: center; gap: 10px; }
+.tile.card.vacuum:is([data-size='wide'], [data-size='full']) .vac-sub-bat { display: inline; }
+.tile.card.vacuum:is([data-size='wide'], [data-size='full']) .card-note { display: none; }
+.tile.card.vacuum:is([data-size='wide'], [data-size='full']) .card-foot { flex: none; align-items: center; }
+.tile.card.vacuum[data-size='full'] .tile-name { font-size: 15px; }
+/* half a row wide (a phone): the name needs the room, so the glyph and the dock button step aside */
+@container (max-width: 210px) {
+  .tile.card.vacuum:is([data-size='wide'], [data-size='full']) .tile-glyph,
+  .tile.card.vacuum:is([data-size='wide'], [data-size='full']) .vac-dock { display: none; }
+}
+/* ---------- the vacuum's sheet (ui/panel.js vacuumSheet) ----------
+   One compact sheet: a status line, the actions in a row, and three buttons (Modos, Área,
+   Estação) that open a sub sheet over it. No scroll bars show, in the sheet or the sub sheets
+   (they still scroll). */
+.sheet:has(.vac-status) { scrollbar-width: none; overscroll-behavior: contain; }
+.sheet:has(.vac-status)::-webkit-scrollbar, .vac-sub-body::-webkit-scrollbar { display: none; }
+.vac-status { margin-top: 14px; flex: none; display: flex; align-items: center; gap: 12px; transition: opacity 240ms; }
+.vac-status.offline { opacity: 0.6; }
+.vac-pic { position: relative; flex: none; width: 52px; height: 52px; display: grid; place-items: center; }
+.vac-pic img { position: relative; z-index: 1; width: 52px; height: 52px; object-fit: contain; pointer-events: none; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.45)); }
+.vac-pic::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; opacity: 0; transition: opacity 300ms;
+  background: radial-gradient(closest-side, rgba(47, 140, 255, 0.6), rgba(47, 140, 255, 0.18) 70%, rgba(47, 140, 255, 0)); }
+.vac-pic.working::before { opacity: 1; animation: vac-pulse 2.6s ease-in-out infinite; }
+@keyframes vac-pulse { 0%, 100% { transform: scale(0.9); opacity: 0.6; } 50% { transform: scale(1.12); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .vac-pic.working::before { animation: none; } }
+.vac-info { flex: 1; min-width: 0; }
+.vac-state { font-size: 17px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.ios .vac-state { font-size: 18px; }
+.vac-bat { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px 0 8px; border-radius: 13px;
+  font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); background: var(--glass-hi); border: 1px solid var(--line); }
+.vac-bat-ic { display: grid; place-items: center; color: #6ee7a0; }
+.vac-bat.low { color: #ffb4ad; }
+.vac-bat.low .vac-bat-ic { color: #ff7b70; }
+.vac-actions { container: vacsheet / inline-size; margin-top: 12px; flex: none; display: flex; flex-wrap: nowrap; gap: 6px; }
+.vac-pill { min-width: 0; }
+/* too narrow for three labels (under ~330px of sheet): Base and Localizar keep only the icon */
+@container vacsheet (max-width: 320px) { .vac-mini span { display: none; } .vac-mini { padding: 0 12px; } }
+.vac-mode2 { margin-top: 8px; flex: none; align-self: flex-start; }
+.vac-pill { height: 38px; padding: 0 12px; border-radius: 20px; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  font-size: 13.5px; font-weight: 600; white-space: nowrap; background: var(--glass); border: 1px solid var(--line); transition: background 200ms, transform 160ms, opacity 200ms; }
+html.ios .vac-pill { height: 40px; font-size: 14px; }
+.vac-pill:active { transform: scale(0.96); }
+@media (hover: hover) { .vac-pill:hover { background: var(--glass-hi); } }
+.vac-pill .icon { color: var(--muted); }
+.vac-pill.primary { background: #2f8cff; border-color: rgba(255, 255, 255, 0.22); color: #fff; box-shadow: 0 8px 20px -10px rgba(47, 140, 255, 0.9); }
+.vac-pill.primary .icon { color: #fff; }
+.vac-pill.on .icon { color: #6fb0ff; }
+.vac-pill:disabled { opacity: 0.45; pointer-events: none; }
+.vac-pill-ic { display: grid; place-items: center; }
+.vac-cards { margin-top: 14px; flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: stretch; }
+.vac-card { min-width: 0; align-self: stretch; align-content: start; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'ic . go' 'text text text'; align-items: center; row-gap: 8px; column-gap: 10px;
+  padding: 12px; min-height: 92px; text-align: left; border-radius: 18px; background: var(--glass); border: 1px solid var(--line); transition: background 200ms, transform 160ms; }
+.vac-card.station { grid-column: 1 / -1; min-height: 0; align-content: center; grid-template-areas: 'ic text go'; }
+.vac-card:active { transform: scale(0.98); }
+@media (hover: hover) { .vac-card:hover { background: var(--glass-hi); } }
+.vac-card-ic { grid-area: ic; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; color: #6fb0ff; background: rgba(47, 140, 255, 0.14); }
+.vac-card-text { grid-area: text; min-width: 0; display: flex; flex-direction: column; gap: 3px; align-self: start; }
+.vac-card-go { grid-area: go; color: var(--muted); display: grid; place-items: center; }
+.vac-card-name { font-size: 12px; font-weight: 600; color: var(--muted); }
+.vac-card-value { font-size: 13px; font-weight: 600; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.vac-card.station .vac-card-value { -webkit-line-clamp: 2; }
+.vac-card.warn .vac-card-value { color: #ffc15a; }
+.vac-card.warn .vac-card-ic { color: #ffb54a; background: rgba(245, 166, 35, 0.16); }
+/* while rooms are being marked on the model, only the head and the sub sheet stay */
+.sheet.picking > :not(.sheet-head) { display: none; }
+
+/* the sub sheet: over the sheet (placed by script), glass like the confirmation box */
+.vac-sub { position: absolute; z-index: 50; left: 0; bottom: 0; width: 100%; display: flex; flex-direction: column; padding: 14px; overflow: hidden;
+  border-radius: 26px; background: rgba(14, 24, 40, 0.97); border: 1px solid var(--line);
+  box-shadow: 0 -10px 50px -14px rgba(0, 0, 0, 0.7), 0 24px 60px -20px rgba(0, 0, 0, 0.8);
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  opacity: 0; transform: translateY(24px); transition: opacity 200ms, transform 340ms var(--ease); }
+.vac-sub.show { opacity: 1; transform: none; }
+.vac-sub-head { flex: none; display: flex; align-items: center; gap: 10px; }
+.vac-sub-title { flex: 1; min-width: 0; font-size: 16px; font-weight: 650; }
+html.ios .vac-sub-title { font-size: 18px; }
+.vac-sub-x { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); background: var(--glass-hi); border: 1px solid var(--line); }
+.vac-sub-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; padding-bottom: 2px; }
+.vac-sub-foot { flex: none; display: flex; gap: 10px; margin-top: 14px; }
+.vac-btn { flex: 1; min-height: 44px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 14px;
+  font-size: 15px; font-weight: 600; background: var(--glass-hi); border: 1px solid var(--line); transition: background 200ms, transform 160ms; }
+.vac-btn:active { transform: scale(0.97); }
+.vac-btn.primary { background: rgba(61, 139, 255, 0.34); border-color: rgba(120, 180, 255, 0.55); }
+.vac-btn.on .icon { color: #6fb0ff; }
+.vac-btn .icon { color: var(--muted); }
+.vac-empty { margin: 18px 0 4px; font-size: 13px; color: var(--muted); text-align: center; }
+/* Modos: a row of round buttons per section, the chosen one in blue */
+.vac-sec { margin-top: 16px; }
+.vac-sec-title { font-size: 13px; font-weight: 650; color: var(--muted); margin-bottom: 10px; }
+.vac-opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 6px; }
+.vac-opt { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 0; }
+.vac-opt-dot { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); background: var(--glass-hi); border: 1px solid var(--line);
+  transition: background 200ms, color 200ms, box-shadow 260ms, transform 160ms; }
+.vac-opt:active .vac-opt-dot { transform: scale(0.92); }
+.vac-opt.on .vac-opt-dot { background: #2f8cff; border-color: rgba(255, 255, 255, 0.25); color: #fff; box-shadow: 0 8px 20px -8px rgba(47, 140, 255, 0.9); }
+.vac-opt-label { max-width: 100%; font-size: 11.5px; line-height: 1.2; text-align: center; color: var(--muted); overflow-wrap: anywhere; }
+.vac-opt.on .vac-opt-label { color: var(--text); font-weight: 600; }
+/* Área */
+.vac-choices { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.vac-choice { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; text-align: left; background: var(--glass); border: 1px solid var(--line); transition: background 200ms, border-color 200ms, transform 160ms; }
+.vac-choice:active { transform: scale(0.98); }
+.vac-choice.on { background: rgba(61, 139, 255, 0.2); border-color: rgba(120, 180, 255, 0.5); }
+.vac-choice.soon { opacity: 0.5; pointer-events: none; }
+.vac-choice-ic { flex: none; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; color: #6fb0ff; background: rgba(47, 140, 255, 0.14); }
+.vac-choice-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.vac-choice-name { font-size: 14.5px; font-weight: 600; }
+.vac-choice-sub { font-size: 12px; color: var(--muted); }
+.vac-choice-ok { flex: none; color: #6fb0ff; opacity: 0; transition: opacity 200ms; }
+.vac-choice.on .vac-choice-ok { opacity: 1; }
+.vac-rooms-box { margin-top: 14px; }
+.vac-rooms-box .vac-btn { width: 100%; margin-top: 12px; flex: none; }
+.vac-rooms { display: flex; flex-wrap: wrap; gap: 8px; }
+.vac-room { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border-radius: 20px; background: var(--glass); border: 1px solid var(--line); color: var(--text); font: inherit; font-size: 13.5px; cursor: pointer; transition: background 200ms, border-color 200ms, transform 160ms; }
+.vac-room:active { transform: scale(0.96); }
+.vac-room .icon { width: 0; opacity: 0; margin-left: -6px; transition: width 200ms, opacity 200ms, margin 200ms; }
+.vac-room.on { background: rgba(61, 139, 255, 0.26); border-color: rgba(120, 180, 255, 0.55); }
+.vac-room.on .icon { width: 15px; opacity: 1; margin-left: 0; color: #6fb0ff; }
+.vac-pick-hint { margin-top: 10px; font-size: 12.5px; color: var(--muted); text-align: center; }
+.vac-sub.picking .vac-choices, .vac-sub.picking .vac-sub-foot { display: none; }
+.vac-sub.picking .vac-rooms-box { margin-top: 8px; }
+/* Estação */
+.vac-rounds { margin-top: 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.vac-round { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; padding: 0; }
+.vac-round-dot { width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: #2f8cff; box-shadow: 0 10px 22px -10px rgba(47, 140, 255, 0.95); transition: transform 160ms; }
+.vac-round:active .vac-round-dot { transform: scale(0.92); }
+.vac-round-label { font-size: 12px; font-weight: 600; text-align: center; line-height: 1.2; }
+.vac-round-sub { display: none; font-size: 10.5px; color: var(--muted); }
+.vac-round.na .vac-round-dot { background: var(--glass-hi); color: var(--muted); box-shadow: none; }
+.vac-round.na .vac-round-sub { display: block; }
+.vac-round:disabled { opacity: 0.6; pointer-events: none; }
+.vac-stops { margin-top: 10px; display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 14px; }
+.vac-quiet { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px 0 9px; border-radius: 15px; font-size: 12.5px; color: var(--muted); background: var(--glass); border: 1px solid var(--line); }
+.vac-quiet .icon { color: #ff9a92; }
+.vac-quiet:disabled { opacity: 0.45; }
+.vac-more { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 6px; font-size: 13px; color: var(--muted); border-radius: 10px; }
+.vac-more .icon { opacity: 0.8; }
+.vac-more.alert { color: #ffb4ad; }
+.vac-chev { display: grid; place-items: center; flex: none; transition: transform 220ms var(--ease); }
+.vac-more.open > .vac-chev { transform: rotate(180deg); }
+.vac-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #ff5a4f; box-shadow: 0 0 8px #ff5a4f; }
+.vac-wear-box { margin-top: 14px; }
+.vac-wear { margin-top: 8px; display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 20px; background: var(--glass); border: 1px solid var(--line); }
+.vac-wear-row { display: flex; align-items: center; gap: 10px; font-size: 13px; --w: #34c77b; }
+html.ios .vac-wear-row { font-size: 14px; }
+.vac-wear-row.mid { --w: #f5a623; }
+.vac-wear-row.low { --w: #ff5a4f; }
+.vac-wear-row > .icon { flex: none; color: var(--muted); }
+.vac-wear-name { flex: 0 0 38%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vac-wear-row .vac-bar { flex: 1; }
+.vac-bar { flex: 1; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.vac-bar i { display: block; height: 100%; width: var(--p, 0%); border-radius: 3px; background: #2f8cff; transition: width 400ms; }
+.vac-wear-row .vac-bar i { background: var(--w); }
+.vac-wear-pct { flex: none; width: 38px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.vac-wear-row.low .vac-wear-pct { color: var(--w); font-weight: 650; }
+.toggle-chip.vac-toggle { width: 100%; margin-top: 14px; flex: none; }
+.vac-toggle .switch { margin-left: auto; flex: none; }
+.vac-toggle:disabled { opacity: 0.7; cursor: default; }
+.vac-toggle .icon { flex: none; }
+.vac-toggle.on .icon { color: #2f8cff; }
+.vac-note { margin: 10px 2px 0; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.vac-note[hidden] { display: none; }
+
+/* ---------- Modo limpeza: the header's button and the strip over the model ---------- */
+.top .clean-btn.on {
+  background: linear-gradient(180deg, #5aa2ff, #2f7bf2); border-color: rgba(255, 255, 255, 0.28); color: #fff;
+  box-shadow: 0 8px 22px -6px rgba(61, 139, 255, 0.75);
+}
+.clean-strip {
+  position: absolute; z-index: 6; left: calc(var(--map-left) + 8px); right: calc(var(--map-right) + 8px); top: calc(var(--map-top) + 8px);
+  display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 12px; border-radius: 18px;
+  background: rgba(4, 13, 23, 0.66); border: 1px solid rgba(120, 175, 255, 0.38);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2);
+  box-shadow: 0 12px 30px -16px rgba(0, 0, 0, 0.85);
+}
+.cs-glyph { flex: none; color: #6fb0ff; display: grid; place-items: center; }
+.cs-text { flex: 1; min-width: 0; }
+.cs-state { font-size: 13.5px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-meta { margin-top: 2px; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-meta:empty { display: none; }
+.cs-close { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); background: rgba(145, 204, 255, 0.08); }
+@media (hover: hover) { .cs-close:hover { background: rgba(255, 255, 255, 0.16); color: var(--text); } }
+
+/* ---------- ?embed=vacuum: the Home Assistant card (the sheet, and the model while it works) ----------
+   The page is as tall as its content (the card reads that height and sizes its iframe: panel.js posts it).
+   The sheet fills the page. The model shows only while the robot works, or after "Ver mapa" (html.embed-map):
+   narrow (a phone), above the sheet; wide (a desktop dashboard), on the left with the sheet on the right.
+   No header, no room tabs, no way out of the sheet, no scroll bars. */
+html.embed-vacuum, html.embed-vacuum body, html.embed-vacuum #app { height: auto; min-height: 0; }
+html.embed-vacuum, html.embed-vacuum body { background: var(--bg); overflow: hidden; }
+html.embed-vacuum #app { display: block; padding: 0; }
+html.embed-vacuum { --embed-map-h: clamp(230px, 64vw, 360px); }
+html.embed-vacuum .card, html.embed-vacuum .card.detail { --map-top: var(--map-inset); --map-left: var(--map-inset); --map-right: var(--map-inset); --map-bottom: calc(100% - var(--embed-map-h) - var(--map-inset) + var(--map-gap)); }
+html.embed-vacuum .card { width: 100%; max-width: none; height: auto; border-radius: 0; box-shadow: none; }
+html.embed-vacuum .card-clip { display: flow-root; position: relative; inset: auto; border-radius: 0; box-shadow: none; overflow: hidden; overflow: clip; }
+html.embed-vacuum .notch, html.embed-vacuum .top, html.embed-vacuum .panel, html.embed-vacuum .tint,
+html.embed-vacuum .sheet-head .round { display: none; }
+html.embed-vacuum:not(.embed-map) .stage, html.embed-vacuum:not(.embed-map) .clean-strip { display: none; }
+html.embed-vacuum .sheet { position: relative; inset: auto; max-height: none; overflow: visible; padding: 4px 16px 18px; }
+html.embed-vacuum.embed-map .sheet { margin-top: calc(var(--embed-map-h) + var(--map-inset) + var(--map-gap)); }
+html.embed-vacuum .sheet-head { padding-top: 6px; }
+html.embed-vacuum .sheet-head .vac-mapbtn { margin-left: auto; }
+html.embed-vacuum .panel-toast { bottom: 12px; }
+.vac-mapbtn { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 16px; font-size: 12.5px; font-weight: 600;
+  background: var(--glass); border: 1px solid var(--line); transition: background 200ms; }
+.vac-mapbtn .icon { color: var(--muted); }
+.vac-mapbtn.on { background: rgba(61, 139, 255, 0.26); border-color: rgba(120, 180, 255, 0.5); }
+.vac-mapbtn.on .icon { color: #6fb0ff; }
+@media (min-width: 800px) {
+  html.embed-vacuum { --embed-map-w: 55%; }
+  html.embed-vacuum .card, html.embed-vacuum .card.detail { --map-right: calc(100% - var(--embed-map-w) + var(--map-gap)); --map-bottom: var(--map-inset); }
+  html.embed-vacuum.embed-map .card-clip { min-height: 440px; }
+  html.embed-vacuum.embed-map .sheet { margin-top: 0; margin-left: var(--embed-map-w); padding: 10px 20px 20px 8px; }
+  html.embed-vacuum .panel-toast { left: calc(var(--embed-map-w) + 16px); }
+}
+@media (min-width: 600px) {
+  html.embed-vacuum.ios:not(.split) .sheet > * { max-width: none; }
+}
+
+/* 30/11/2026: the header's buttons smaller (minimalist), and the map always below the header,
+   whose height main.js measures (--head-h) on every device */
+.card { --map-top: calc(10px + var(--head-h, 50px) + 10px); }
+.top .round { width: 30px; height: 30px; }
+.top .round .icon { width: 15px; height: 15px; }
+.top .power, html.ios .top .power { width: 34px; height: 34px; }
+.top .power .icon { width: 17px; height: 17px; }
+html.ios .top .round { width: 34px; height: 34px; }
+html.ios .top .power { width: 38px; height: 38px; }
+.card .top { gap: 7px; padding: 6px 7px 6px 8px; }
+html.ios .card .top { padding: 6px 7px 6px 8px; }
+
+/* ---------- ?embed=map: the model alone, filling the window (Home Assistant card "homeos-mapa-card") ----------
+   (html.embed-mapa; html.embed-map belongs to the vacuum embed.) No header, panel, sheets or weather. The
+   rounded outline is the Lovelace card's: the stage here goes edge to edge, with a small radius of its own. */
+html.embed-mapa, html.embed-mapa body, html.embed-mapa #app { height: 100%; min-height: 0; overflow: hidden; background: transparent; }
+html.embed-mapa #app { display: block; padding: 0; }
+html.embed-mapa .card, html.embed-mapa .card.detail {
+  --map-inset: 0px; --map-radius: 0px; --map-top: 0px !important; --map-left: 0px !important; --map-right: 0px !important; --map-bottom: 0px !important;
+  width: 100%; max-width: none; height: 100%; border-radius: 0; box-shadow: none;
+}
+html.embed-mapa .card-clip { border-radius: 0; box-shadow: none; }
+html.embed-mapa .stage { border: 0; border-radius: 0; }
+html.embed-mapa .notch, html.embed-mapa .top, html.embed-mapa .panel, html.embed-mapa .sheet,
+html.embed-mapa .tint, html.embed-mapa .clean-strip, html.embed-mapa .cam-clip { display: none !important; }
